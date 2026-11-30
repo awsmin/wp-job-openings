@@ -16,6 +16,10 @@ class AWSM_Job_Openings_Core {
 			add_filter( 'ajax_query_attachments_args', array( $this, 'grid_attachments' ), 100 );
 		}
 
+		// Application ownership follows the job's author, not the applicant. Priority 5 so the
+		// restrictions below and in add-ons (priority 10) still apply on top of it.
+		add_filter( 'map_meta_cap', array( $this, 'application_owner_meta_cap' ), 5, 4 );
+
 		// Restrict read access to application attachments (resumes).
 		add_filter( 'map_meta_cap', array( $this, 'application_attachment_meta_cap' ), 10, 4 );
 		add_filter( 'oembed_response_data', array( $this, 'application_attachment_oembed_data' ), 10, 2 );
@@ -39,6 +43,63 @@ class AWSM_Job_Openings_Core {
 			self::$instance = new self();
 		}
 		return self::$instance;
+	}
+
+	/**
+	 * Decides who "owns" an application by the author of the job it was submitted to.
+	 *
+	 * Core's map_meta_cap() treats the application's own post_author as the owner. A
+	 * logged-in applicant becomes that author (wp_insert_post() defaults to the current
+	 * user), so an Author who applied to any job could edit their own application as a
+	 * recruiter: change the applicant email, change status (sending template mails),
+	 * send company-branded mail and add notes. This mirrors core's edit_post/delete_post
+	 * mapping with the job author as the owner instead, so a user without
+	 * edit_others_applications manages only applications to jobs they posted.
+	 *
+	 * @param string[] $caps    Primitive capabilities required.
+	 * @param string   $cap     Capability being checked.
+	 * @param int      $user_id User ID.
+	 * @param array    $args    Additional arguments, the post ID first.
+	 * @return string[]
+	 */
+	public function application_owner_meta_cap( $caps, $cap, $user_id, $args ) {
+		if ( ! in_array( $cap, array( 'edit_post', 'delete_post' ), true ) || empty( $args[0] ) ) {
+			return $caps;
+		}
+		if ( in_array( 'do_not_allow', (array) $caps, true ) ) {
+			return $caps;
+		}
+
+		$post = get_post( $args[0] );
+		if ( ! $post || $post->post_type !== 'awsm_job_application' ) {
+			return $caps;
+		}
+		$post_type_cap = get_post_type_object( $post->post_type )->cap;
+
+		$status = $post->post_status;
+		if ( $status === 'trash' ) {
+			$trashed_status = get_post_meta( $post->ID, '_wp_trash_meta_status', true );
+			if ( $trashed_status ) {
+				$status = $trashed_status;
+			}
+		}
+
+		$job_id    = (int) $post->post_parent;
+		$job_owner = ( $job_id && get_post_type( $job_id ) === 'awsm_job_openings' ) ? (int) get_post_field( 'post_author', $job_id ) : 0;
+		$action    = $cap === 'edit_post' ? 'edit' : 'delete';
+
+		if ( $job_owner && $job_owner === (int) $user_id ) {
+			$owner_cap = in_array( $status, array( 'publish', 'future' ), true ) ? "{$action}_published_posts" : "{$action}_posts";
+			return array( $post_type_cap->$owner_cap );
+		}
+
+		$caps = array( $post_type_cap->{"{$action}_others_posts"} );
+		if ( in_array( $status, array( 'publish', 'future' ), true ) ) {
+			$caps[] = $post_type_cap->{"{$action}_published_posts"};
+		} elseif ( $status === 'private' ) {
+			$caps[] = $post_type_cap->{"{$action}_private_posts"};
+		}
+		return $caps;
 	}
 
 	/**

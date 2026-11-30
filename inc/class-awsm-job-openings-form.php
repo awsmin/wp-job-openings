@@ -535,6 +535,8 @@ class AWSM_Job_Openings_Form {
 						array(
 							'post_type'   => 'awsm_job_application',
 							'post_parent' => $job_id,
+							// The applicant must not own the application; see application_owner_meta_cap().
+							'post_author' => 0,
 						)
 					);
 					$application_id   = wp_insert_post( $application_data, true );
