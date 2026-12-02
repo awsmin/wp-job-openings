@@ -548,6 +548,7 @@ class AWSM_Job_Openings_Settings {
 			'awsm_jobs_listing_available_filters'   => array( 'job-category', 'job-type', 'job-location' ),
 			'awsm_jobs_listing_display_type'        => 'dropdown',
 			'awsm_jobs_listing_specs'               => array( 'job-category', 'job-location' ),
+			'awsm_jobs_form_style'                  => 'plugin',
 			'awsm_jobs_admin_upload_file_ext'       => array( 'pdf', 'doc', 'docx' ),
 			'awsm_enable_gdpr_cb'                   => 'true',
 			'awsm_gdpr_cb_text'                     => esc_html__( 'By using this form you agree with the storage and handling of your data by this website.', 'wp-job-openings' ),

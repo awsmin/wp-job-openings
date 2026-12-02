@@ -153,11 +153,6 @@ if ( $placement === 'side' && ! empty( $placement_sidebar_class ) ) {
 	$wrapper_class .= ' ' . $placement_sidebar_class;
 }
 
-// Add plugin style class if placement is not top
-if ( 'top' !== $placement ) {
-	$wrapper_class .= ' awsm-job-form-plugin-style';
-}
-
 if ( function_exists( 'get_block_wrapper_attributes' ) ) {
 	// get_block_wrapper_attributes() reads WP_Block_Supports::$block_to_render, which
 	// WP_Block::render() normally populates before calling a block's render callback.
