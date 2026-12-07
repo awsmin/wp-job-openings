@@ -242,6 +242,11 @@ Yes. You can view, filter, and manage applications from your dashboard.
 
 == Changelog ==
 
+= V 4.3.2 – 2026-12-07 =
+* Security: Restricted resume and file download links to application attachments only. Thanks to Nathan Cross (CyberBadger) for reporting.
+* Security: Fixed logged-in applicants being able to manage their own applications from the dashboard. Thanks to Nathan Cross (CyberBadger) for reporting.
+* Minor bug fixes and code improvements.
+
 = V 4.3.1 – 2026-11-27 =
 * Improved: Removed unnecessary database queries that ran on every front-end and admin page load to save the job specification tag order. The order is now saved only when specifications are saved.
 * Minor bug fixes and code improvements.
