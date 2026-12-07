@@ -1,6 +1,6 @@
 ## Changelog
 
-### V 4.3.2 – 2026-11-27
+### V 4.3.2 – 2026-12-07
 * Security: Restricted resume and file download links to application attachments only. Thanks to Nathan Cross (CyberBadger) for reporting.
 * Security: Fixed logged-in applicants being able to manage their own applications from the dashboard. Thanks to Nathan Cross (CyberBadger) for reporting.
 * Minor bug fixes and code improvements.
