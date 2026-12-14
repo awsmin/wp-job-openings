@@ -1,63 +1,100 @@
-[![HireZoot – Job Listings, Career Page & Recruitment Tool](https://ps.w.org/wp-job-openings/assets/banner-772x250.png?rev=2639067)](https://wordpress.org/plugins/wp-job-openings/)
+[![HireZoot – Recruitment, Hiring & Careers Job Listing Plugin](https://ps.w.org/wp-job-openings/assets/banner-772x250.png?rev=2639067)](https://wordpress.org/plugins/wp-job-openings/)
 # HireZoot – Job Listings, Career Page & Recruitment Tool
 **Contributors:** awsmin, aravindajith, anantajitjg, sarathar, adhun, nithi22, @sruthi89, shilpaashokan94, @vivekawsm, @fathima54321  
 **Tags:** jobs, job listing, job board, careers page, recruitment  
 **Requires at least:** 6.0  
-**Tested up to:** 7.1.3
+**Tested up to:** 7.2
 **Requires PHP:** 5.6  
-**Stable tag:** 4.2.2
+**Stable tag:** trunk
 **License:** GPLv2 or later  
 **License URI:** https://www.gnu.org/licenses/gpl-2.0.html  
 **Donate link:** https://www.buymeacoffee.com/awsm
 
 ## Summary
 
-Create modern careers page, list jobs, and manage applications directly from your WordPress dashboard.
+Create a professional careers page, publish job listings, collect applications, and manage candidates directly from your WordPress dashboard.
 
 ## Description
 
-**HireZoot (formerly WP Job Openings) makes hiring simple. Add job listings, publish a clean careers page, and manage applications without leaving WordPress.**
+**HireZoot (formerly WP Job Openings) is a WordPress recruitment plugin that helps you create a professional careers page, publish job listings, collect applications, and manage candidates directly from your WordPress dashboard.**
 
-HireZoot is designed for teams that want a straightforward hiring workflow without unnecessary complexity. Install the plugin, add your job details, and your careers page is ready.
+HireZoot is designed for businesses, recruitment teams, and agencies that want a practical hiring workflow inside WordPress. Create job openings, add flexible job specifications, accept applications, and manage the recruitment process without needing a separate job board or recruitment platform.
 
 
-[![WP Job Openings - Introduction](https://user-images.githubusercontent.com/22009263/177325986-c1a9b629-3dcf-463c-a158-df7b5fc27816.jpg)](https://www.youtube.com/watch?v=xqAlRljVKJ0)
+[![HireZoot - Introduction](https://img.youtube.com/vi/zRu_l0vK5Y4/maxresdefault.jpg)](https://www.youtube.com/watch?v=zRu_l0vK5Y4)
 
-Version 4 introduces a redesigned dashboard, improved job browsing, flexible filtering, and a smoother overall experience.
 
 
 **[View Demo ↗︎](https://demo.hirezoot.com/)**
 
 **[Visit website - HireZoot.com ↗︎](https://hirezoot.com/)**
 
-### 🆕 What's New in Version 4 
+**[Documentation ↗︎](https://docs.hirezoot.com/)**
 
-* Redesigned admin dashboard for better usability  
-* New Stack layout for job listings 
-* All new Gutenberg block with advanced customisation features  
-* Sidebar filters for improved navigation  
-* Multi-select filters and sorting options  
-* Improved application management  
-* Resume preview feature added to the core plugin 
-* Performance and usability improvements  
+**[Pro & Pricing ↗︎](https://hirezoot.com/pricing/)**
+
+**[Add-ons ↗︎](https://hirezoot.com/addons/)**
+
+**[View Changelog ↗︎](https://roadmap.hirezoot.com/updates/)**
+
+###  🆕 Recent Updates
+
+HireZoot continues to evolve with improvements to job listings, applications, notifications, and the overall recruitment workflow.
+
+* Job Schema settings with an option to enable or disable JobPosting structured data
+* Test Email option for notification templates
+* Redesigned notification email template and daily email digest
+* Reduced database queries used by application analytics on admin pages
+* New Job Specification field types including Tag Input, Single Select, and Multi Select
+* Improved job listing blocks with multi-select filters, sidebar filters, sorting, Stack layout, and styling controls
+* Resume preview and improved application management
+* New Elementor widget for displaying job listings
+* Security, performance, and usability improvements 
 
 ## 💼 Key Features
 
+✔ Job Listings & Careers Page – Create professional job listings and a dedicated careers page to showcase your open positions.  
 ✔ Simple setup - get started in minutes  
+✔ Publish and manage unlimited job listings  
 ✔ Multiple layouts: Grid, List, and Stack  
 ✔ Sidebar and inline filtering options  
-✔ AJAX-powered search and filtering  
+✔ AJAX-powered job search and filtering  
+✔ Multi-select filters and sorting options  
 ✔ Unlimited job specifications  
+✔ Flexible Job Specification field types  
 ✔ Built-in application form  
 ✔ Manage applications inside WordPress  
+✔ Resume preview  
 ✔ Customizable email notifications  
-✔ Job expiry options  
-✔ Structured data for SEO  
-✔ Clean and user-friendly UI  
+✔ Daily email digest  
+✔ Job expiry options with date and time  
+✔ JobPosting structured data for SEO  
+✔ Gutenberg block with advanced customization options  
+✔ Elementor widget support  
+✔ Shortcodes for displaying job listings  
 ✔ WPML support  
-✔ Developer-friendly with hooks  
+✔ Developer-friendly hooks and customization options 
+
+### 👥 Applications, Candidates & Recruitment Management
+
+Collect applications directly through your website and manage candidates from the WordPress dashboard.
+
+✔ View and manage applications  
+✔ Filter applications by status and date  
+✔ Track application status  
+✔ View unread application counts  
+✔ Preview resumes  
+✔ Configure application notification emails  
+✔ Customize notification templates  
+✔ Send notifications to multiple recipients  
+✔ Restore applications from trash  
+✔ Extend candidate management with HireZoot Pro
+
+HireZoot keeps your job listings and applications connected, giving your team a central place to manage candidates without switching between multiple systems.
 
 ## ✨ Premium Features
+
+HireZoot Pro adds advanced tools for customizing application forms and managing candidates.
 
 ✔ Custom application form builder  
 ✔ Shortlist, reject, and rate candidates  
@@ -66,16 +103,101 @@ Version 4 introduces a redesigned dashboard, improved job browsing, flexible fil
 ✔ Export and filter applications  
 ✔ Attach files with email notifications  
 ✔ Shortcode generator for custom job listings  
-✔ External application links and third-party forms  
+✔ External application links  
+✔ Third-party application forms
 
 **[All Premium Features ↗︎](https://hirezoot.com/pricing/)**
 
 ## Add-ons
 
+Extend HireZoot with additional tools for different recruitment requirements.
+
 * [Auto-Delete Applications (FREE)](https://wordpress.org/plugins/auto-delete-applications-add-on-for-wp-job-openings/)
 * [PRO Pack (PREMIUM)](https://hirezoot.com/addons/pro-pack/)
 * [User Access Control (PREMIUM)](https://hirezoot.com/addons/user-access-control-ad/)
 * [Job Alerts (PREMIUM)](https://hirezoot.com/addons/job-alerts-add-on/)
+* [Interviews & Assessments (PREMIUM)](https://hirezoot.com/addons/interviews-and-assessments/)
+
+## 🎯 Interviews & Assessments
+
+The Interviews & Assessments add-on extends HireZoot beyond application management and helps teams manage structured candidate evaluation.
+
+✔ Schedule interviews and assessments  
+✔ Support video and in-person interviews   
+✔ Use reusable evaluation forms and scorecards  
+✔ Assign hiring panelists and evaluators  
+✔ Create custom evaluation criteria  
+✔ Collect structured panel feedback  
+✔ Record evaluations and recommendations  
+✔ Reschedule or cancel interviews and assessments  
+✔ Review candidate evaluation results
+
+This gives hiring teams a more structured workflow from application review through interview and candidate evaluation.
+
+## 🔔 Job Alerts
+
+The Job Alerts add-on allows candidates to receive notifications about new job opportunities.
+
+Job alerts can help keep candidates engaged with your careers page and bring them back when relevant positions become available.
+
+## 🔐 User Access Control
+
+The User Access Control add-on provides additional control over access to HireZoot recruitment features.
+
+This is useful for organizations where multiple team members, HR users, or hiring managers need to work with recruitment data while access needs to be controlled.
+
+## 🔎 SEO & Job Search Visibility
+
+HireZoot supports JobPosting structured data to help search engines understand your job listings.
+
+The free plugin includes Job Schema settings that allow administrators to enable or disable JobPosting structured data. HireZoot Pro provides additional schema controls for advanced configurations.
+
+## 🛠 Built for WordPress
+
+HireZoot is designed to work with the WordPress tools and workflows you already use.
+
+✔ Gutenberg block support  
+✔ Elementor widget support  
+✔ Shortcodes  
+✔ WPML compatibility  
+✔ Developer hooks and filters  
+✔ Template customization  
+✔ REST API support   
+✔ WordPress-native administration
+
+Developers can extend HireZoot using available hooks, filters, and APIs without modifying the plugin's core files.
+
+HireZoot can also be integrated with other systems and custom workflows using its developer hooks and APIs.
+
+## 🔄 A Complete WordPress Hiring Workflow
+
+HireZoot can support the recruitment journey from publishing a vacancy through candidate evaluation:
+
+Publish jobs → Attract candidates → Collect applications → Review candidates → Shortlist candidates → Schedule interviews → Evaluate candidates → Hire
+
+Start with the core job listings and application features, then extend the workflow with Pro and add-ons as your recruitment requirements grow.
+
+## 🤝 Built for Businesses, Teams & Agencies
+
+HireZoot can be used for:
+
+✔ Company careers pages  
+✔ Internal recruitment teams  
+✔ HR departments  
+✔ Recruitment agencies  
+✔ Client websites  
+✔ Multi-user hiring teams  
+✔ Custom WordPress recruitment portals
+
+Whether you need a simple WordPress job board or a more structured recruitment workflow, HireZoot provides a WordPress-native foundation that can grow with your hiring process.
+
+## 📚 Documentation & Support
+
+Detailed documentation covering job listings, applications, Pro features, add-ons, developer resources, and integrations is available at:
+
+**[HireZoot Documentation ↗︎](https://docs.hirezoot.com/)**
+
+**[Latest Updates & Changelog ↗︎](https://roadmap.hirezoot.com/updates/)**
 
 ## Contribute
 
@@ -108,6 +230,31 @@ Yes. You can view, filter, and manage applications from your dashboard.
 <img src="https://ps.w.org/wp-job-openings/assets/screenshot-5.png?rev=2639067" width="90%"></img> <img src="https://ps.w.org/wp-job-openings/assets/screenshot-2.png?rev=2639067" width="30%"></img> <img src="https://ps.w.org/wp-job-openings/assets/screenshot-3.png?rev=2639067" width="30%"></img> <img src="https://ps.w.org/wp-job-openings/assets/screenshot-4.png?rev=2639067" width="30%"></img> <img src="https://ps.w.org/wp-job-openings/assets/screenshot-1.png?rev=2639067" width="90%"></img>
 
 ## Changelog
+
+**V 4.3.2 – 2026-12-07**
+* Security: Restricted resume and file download links to application attachments only. Thanks to Nathan Cross (CyberBadger) for reporting.
+* Security: Fixed logged-in applicants being able to manage their own applications from the dashboard. Thanks to Nathan Cross (CyberBadger) for reporting.
+* Minor bug fixes and code improvements.
+
+**V 4.3.1 – 2026-11-27**
+* Improved: Removed unnecessary database queries that ran on every front-end and admin page load to save the job specification tag order. The order is now saved only when specifications are saved.
+* Minor bug fixes and code improvements.
+
+**V 4.3.0 – 2026-11-18**
+* Added: Job Schema settings tab with an option to enable or disable the JobPosting structured data.
+* Added: Test Email option in Notifications > Customize.
+* Improved: Redesigned notification email template and daily email digest. The background color option has been removed.
+* Improved: Reduced database queries from applications analytics data on admin pages.
+* Minor bug fixes and code improvements.
+
+**V 4.2.2 – 2026-11-11**
+* Security: Fixed mail template tags (such as {hr-email}) entered in application form fields being expanded in notification emails and the daily email digest. Thanks to Nathan Cross (CyberBadger) for reporting.
+* Security: Fixed resume attachments becoming viewable through the REST API after an application was deleted outside the admin dashboard (for example, by WP-Cron when emptying the trash, WP-CLI, or another plugin). Thanks to Nathan Cross (CyberBadger) for reporting.
+
+**V 4.2.1 – 2026-11-03**
+* Security: Restricted access to resume attachments so that only users who can manage the application can view them through the REST API (media endpoint) and oEmbed. Thanks to Nathan Cross (CyberBadger) for reporting.
+* Security: Fixed the “Secure uploaded files” setting not being applied when it was saved for the first time. Thanks to Nathan Cross (CyberBadger) for reporting.
+* Fixed: An invalid or expired security token on the application form left the submit button disabled with no error message.
 
 **V 4.2.0 – 2026-10-26**
 * Added: Plural Label and Field Type (Tag Input, Single Select, Multi Select) options for Job Specifications.

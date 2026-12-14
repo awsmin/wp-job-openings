@@ -22,5 +22,22 @@
 		"@wordpress/data": "^9.28.0",
 		"@wordpress/element": "^5.35.0",
 		"@wordpress/server-side-render": "^4.35.0"
+	},
+	"overrides": {
+		"serialize-javascript": "^7.1.4",
+		"uuid": "^11.1.1",
+		"markdown-it": "^14.2.0",
+		"markdownlint-cli": {
+			"minimatch": "^3.1.5"
+		},
+		"webpack-dev-server": "^5.2.7",
+		"@babel/core": "^7.29.6",
+		"adm-zip": "^0.6.0",
+		"basic-ftp": "^6.2.4",
+		"@sentry/node": "^10.78.0",
+		"@typescript-eslint/typescript-estree": {
+			"minimatch": "^11.0.1"
+		},
+		"zod": "^4.6.6"
 	}
 }
