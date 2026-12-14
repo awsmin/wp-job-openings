@@ -231,6 +231,11 @@ Yes. You can view, filter, and manage applications from your dashboard.
 
 ## Changelog
 
+**V 4.3.3 – 2026-12-14**
+* Fixed: The Form Style setting showed "Plugin Based" as selected on sites where it had never been saved, while the application form used the theme style. The setting now matches the front end. New installations use "Plugin Based" by default.
+* Fixed: The Job Listings block with sidebar filters now follows the Form Style setting instead of always using the plugin style.
+* Minor bug fixes and code improvements.
+
 **V 4.3.2 – 2026-12-07**
 * Security: Restricted resume and file download links to application attachments only. Thanks to Nathan Cross (CyberBadger) for reporting.
 * Security: Fixed logged-in applicants being able to manage their own applications from the dashboard. Thanks to Nathan Cross (CyberBadger) for reporting.
