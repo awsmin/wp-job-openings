@@ -1,8 +1,8 @@
-=== HireZoot – WordPress Recruitment & Job Listings Plugin ===
+=== HireZoot – Recruitment, Hiring & Careers Job Listing Plugin ===
 Contributors: awsmin, aravindajith, anantajitjg, sarathar, adhun, nithi22, @sruthi89, shilpaashokan94, @vivekawsm, @fathima54321
 Tags: jobs, job listing, job board, careers page, recruitment
 Requires at least: 6.0
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 5.6
 Stable tag: trunk
 License: GPLv2 or later
@@ -15,7 +15,9 @@ Create a professional careers page, publish job listings, collect applications, 
 
 ### HireZoot (formerly WP Job Openings) is a WordPress recruitment plugin that helps you create a professional careers page, publish job listings, collect applications, and manage candidates directly from your WordPress dashboard.
 
-HireZoot is designed for businesses, recruitment teams, and agencies that want a practical hiring workflow inside WordPress. Create job openings, add flexible job specifications, accept applications, and manage the recruitment process without needing a separate job board or recruitment platform.
+HireZoot is designed for businesses, HR teams, recruitment teams, and agencies that want a complete hiring workflow inside WordPress. Create job openings, publish job listings, accept applications, manage candidates, and handle the recruitment process without needing a separate job board or recruitment platform.
+
+https://www.youtube.com/watch?v=zRu_l0vK5Y4
 
 - **[View Demo ↗︎](https://demo.hirezoot.com/)**
 - **[Visit website - HireZoot.com ↗︎](https://hirezoot.com/)**
@@ -40,8 +42,8 @@ HireZoot continues to evolve with improvements to job listings, applications, no
 
 ### 💼 Key Features
 
+✔ Job Listings & Careers Page – Create professional job listings and a dedicated careers page to showcase your open positions.
 ✔ Simple setup - get started in minutes
-✔ Create a professional careers page directly in WordPress
 ✔ Publish and manage unlimited job listings
 ✔ Multiple layouts: Grid, List, and Stack
 ✔ Sidebar and inline filtering options
@@ -62,7 +64,7 @@ HireZoot continues to evolve with improvements to job listings, applications, no
 ✔ WPML support
 ✔ Developer-friendly hooks and customization options
 
-### 👥 Applications & Candidate Management
+### 👥 Applications, Candidates & Recruitment Management
 
 Collect applications directly through your website and manage candidates from the WordPress dashboard.
 
