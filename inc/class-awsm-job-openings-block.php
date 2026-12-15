@@ -494,7 +494,13 @@ class AWSM_Job_Openings_Block {
 	 * @return string Attribute-safe value.
 	 */
 	public static function esc_attr_no_shortcode( $value ) {
-		return strtr( esc_attr( $value ), array( '[' => '&#091;', ']' => '&#093;' ) );
+		return strtr(
+			esc_attr( $value ),
+			array(
+				'[' => '&#091;',
+				']' => '&#093;',
+			)
+		);
 	}
 
 	public static function get_block_job_listing_data_attrs( $block_atts = array() ) {

@@ -231,6 +231,10 @@ Yes. You can view, filter, and manage applications from your dashboard.
 
 ## Changelog
 
+**V 4.3.3 – 2026-12-15**
+* Security: Fixed a shortcode injection issue in the job listing block search, where a crafted search query could execute registered shortcodes.
+* Minor bug fixes and code improvements.
+
 **V 4.3.2 – 2026-12-07**
 * Security: Restricted resume and file download links to application attachments only. Thanks to Nathan Cross (CyberBadger) for reporting.
 * Security: Fixed logged-in applicants being able to manage their own applications from the dashboard. Thanks to Nathan Cross (CyberBadger) for reporting.
