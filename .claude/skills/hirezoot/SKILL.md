@@ -1,6 +1,6 @@
 ---
 name: hirezoot
-description: "Full development checklist for HireZoot (formerly WP Job Openings, this repo's plugin, text domain wp-job-openings): coding standards, security, performance, WP best practices, the Gutenberg block/shortcode/widget rendering surface, JavaScript, CSS, accessibility, i18n, and testing — plus this repo's own concerns (CPTs and custom capabilities, the Settings-API-lite pattern, opt-in destructive uninstall, and the cross-plugin hook surface that Pro Pack, Job Alerts, Resume Scoring, Auto Delete Applications, and User Access Control all depend on). Builds on the wp-plugin-development skill for generic cross-project guidance."
+description: "Full development checklist for HireZoot (formerly WP Job Openings, this repo's plugin, text domain wp-job-openings): coding standards, security, performance, WP best practices, the Gutenberg block/shortcode/widget rendering surface, JavaScript, CSS, accessibility, i18n, and testing (including automatic Playwright e2e test generation and execution after every feature, enhancement, or bug fix) — plus this repo's own concerns (CPTs and custom capabilities, the Settings-API-lite pattern, opt-in destructive uninstall, and the cross-plugin hook surface that Pro Pack, Job Alerts, Resume Scoring, Auto Delete Applications, and User Access Control all depend on). Builds on the wp-plugin-development skill for generic cross-project guidance."
 ---
 
 # Development concerns — HireZoot (WP Job Openings)
@@ -48,6 +48,36 @@ extends. Two consequences:
 See `references/wp-best-practices.md` and `references/frontend-rendering.md` for the concrete hook
 list and guardrails.
 
+## Mandatory post-implementation phase: Playwright test generation
+
+**Every** development task in this repo (new feature, enhancement, or bug fix) ends with a
+Playwright phase. It starts **automatically once the code change is implemented**. Don't wait for
+the user to ask for tests, and don't present them as an optional follow-up. The task is not done
+until this phase has run and been reported:
+
+1. **Analyse** the diff (`git diff master...HEAD` + uncommitted work) and map each changed file to
+   the user-facing surface it affects and to the existing spec that covers it.
+2. **Plan** test cases across all six categories: positive/negative, functional workflows & user
+   interactions, form validation & error handling, UI elements & navigation, edge cases &
+   boundaries, and regression of impacted functionality. Each category is covered or marked
+   N/A with a reason.
+3. **Generate** the specs in the sibling Pro Pack repo's existing suite
+   (`pro-pack-for-wp-job-openings/tests/e2e/tests/free/`), on a dedicated branch there, following
+   its config, folder layout, naming, and coding conventions, with reliable locators, shared
+   utilities in `tests/e2e/utils/`, and page objects in `tests/e2e/page-objects/`.
+4. **Execute** them when the environment is available (deps, `tests/e2e/.env`, reachable site that
+   runs this checkout); otherwise record exactly which preflight check blocked execution.
+5. **Analyse failures**: product bug, test defect, environment, or pre-existing. Fix product bugs in
+   the plugin code and test defects in the test, then re-run.
+6. **Report** the generated tests and the execution results in the development summary, using the
+   template in the reference.
+
+The only skip is a change with no browser-observable behaviour (docs, version bump, translation
+files, no-op static-analysis fixes), and even then the summary states the skip and its reason.
+
+Full workflow, conventions, preflight commands, failure triage, and the summary template:
+`references/playwright-test-generation.md`.
+
 ## Procedure — domain checklist for this plugin
 
 Work through the relevant sections for the task at hand; not every task touches every domain.
@@ -80,6 +110,9 @@ Work through the relevant sections for the task at hand; not every task touches 
 11. **This repo's own concerns** — CPTs/custom capabilities/custom role, the Settings-API-lite
     pattern, opt-in destructive uninstall, activation/deactivation specifics. See
     `references/project-specifics.md`.
+12. **Playwright test generation (always, after implementing)**: analyse the change, generate and
+    run Playwright tests, triage failures, and report. See the mandatory phase above and
+    `references/playwright-test-generation.md`.
 
 ## Verification
 
@@ -96,6 +129,8 @@ Before considering a task done in this repo:
   before implementing rather than renaming/re-signaturing unilaterally.
 - If the change touches AJAX/file upload/applicant-form code, re-check nonce + capability +
   validation per `references/security.md` — this is the plugin's largest untrusted-input surface.
-- For anything user-facing on the block, list-filtering, or application-form surface, check whether
-  the sibling repo's `tests/e2e/tests/free/*.spec.ts` (via its `wp-e2e-playwright` skill) already
-  covers it or flag the gap — see `references/testing.md`.
+- The Playwright phase has run: tests for the change are generated in the sibling repo's
+  `tests/e2e/tests/free/` (new spec or extension of the existing one), the new specs plus the
+  impacted existing specs were executed (or the blocking preflight check is named), every failure
+  is triaged, and the **"Playwright tests" section is in the development summary**. See
+  `references/playwright-test-generation.md`.

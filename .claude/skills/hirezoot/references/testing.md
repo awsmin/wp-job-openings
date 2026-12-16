@@ -28,10 +28,12 @@ empty-state message reappearing). The other three specs in that directory cover 
 settings, block styling, and the broader application-submission flow, per their filenames — read
 them directly in that repo if you need the exact assertions rather than assuming from the name.
 
-**When changing something in this plugin that the free e2e specs plausibly cover** (CPT registration
-args, the block's attributes/rendering, the application form), check whether the corresponding spec
-in the sibling repo still passes, or flag that it needs updating — don't assume this repo's own
-`composer phpstan` passing is sufficient signal for those surfaces.
+**Every change in this plugin gets Playwright tests generated and run automatically** after it's
+implemented: new specs or extensions of the specs above, plus a re-run of the impacted existing specs
+as regression. This replaces "flag the gap". Don't assume this repo's own `composer phpstan` passing
+is sufficient signal for user-facing surfaces. The full workflow (change analysis, the six scenario
+categories, conventions, utilities/page objects, preflight, failure triage, and the development
+summary template) is in `playwright-test-generation.md`.
 
 ## Which layer actually catches which kind of change
 
@@ -40,8 +42,8 @@ in the sibling repo still passes, or flag that it needs updating — don't assum
 | Type errors, wrong function signatures | PHPStan — but only for files in `phpstan.neon.dist`'s `paths:` list |
 | PHPCS style/naming/i18n-domain violations | `composer phpcs` (see `coding-standards.md`) |
 | Admin CPT/taxonomy CRUD, block settings/styling, application-form flow | Sibling repo's Playwright e2e (`tests/free/*.spec.ts`) — not anything in this repo |
-| AJAX handler correctness (nonce/capability/validation logic itself) | Neither, currently — manual QA; consider whether a sibling-repo e2e spec should be extended |
-| Shortcode/widget rendering (as opposed to the block) | Neither — no spec currently targets these surfaces specifically; manual QA |
+| AJAX handler correctness (nonce/capability/validation logic itself) | No existing spec. Generate negative/validation e2e cases for the changed handler (see `playwright-test-generation.md`); manual QA for what the browser can't reach |
+| Shortcode/widget rendering (as opposed to the block) | No existing spec. Generate new coverage when these surfaces change (see `playwright-test-generation.md`) |
 | CSS/visual regressions | Neither — manual QA |
 | Accessibility | Neither — see `accessibility.md`; no automated check exists anywhere in the product family today |
 
@@ -50,8 +52,9 @@ in the sibling repo still passes, or flag that it needs updating — don't assum
 The block, the `[awsmjobs]` shortcode, and the legacy widgets share underlying listing-render logic
 (`inc/class-awsm-job-openings-block.php`, `inc/template-functions-block.php`, `inc/class-awsm-job-openings-filters.php`).
 A change made while testing one surface can silently affect the others. After any shared-render
-change, manually verify the shortcode and widget outputs too, not just whichever surface the
-sibling repo's e2e specs happen to cover (today, that's the block specifically).
+change, the generated regression tests must assert the block **and** the shortcode output (and
+widgets where practical), not just whichever surface the existing specs happen to cover (today,
+that's the block specifically).
 
 ## Browser/mobile compatibility
 
