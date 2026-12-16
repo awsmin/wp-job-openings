@@ -10,11 +10,10 @@ class AWSM_Job_Openings_Core {
 	public function __construct() {
 		add_action( 'init', array( $this, 'register_post_types' ), 5 );
 
-		// hide uploaded files.
-		if ( get_option( 'awsm_hide_uploaded_files' ) === 'hide_files' ) {
-			add_action( 'pre_get_posts', array( $this, 'list_attachments' ), 100 );
-			add_filter( 'ajax_query_attachments_args', array( $this, 'grid_attachments' ), 100 );
-		}
+		// Hide application files (resumes) from the media library. See hide_application_attachments().
+		add_action( 'pre_get_posts', array( $this, 'list_attachments' ), 100 );
+		add_filter( 'ajax_query_attachments_args', array( $this, 'grid_attachments' ), 100 );
+		add_filter( 'posts_where', array( $this, 'application_attachments_where' ), 10, 2 );
 
 		// Application ownership follows the job's author, not the applicant. Priority 5 so the
 		// restrictions below and in add-ons (priority 10) still apply on top of it.
@@ -446,22 +445,53 @@ class AWSM_Job_Openings_Core {
 		return $meta_query;
 	}
 
+	/**
+	 * Whether application files should be left out of the current user's media library.
+	 *
+	 * With secure uploads on they are hidden from everyone. Otherwise they are hidden from every user who
+	 * cannot manage other users' applications: the media library lists every attachment to anyone with
+	 * 'upload_files' (Author and above) and never checks 'read_post', so without this an Author could list
+	 * every resume with the applicant's name and file URL.
+	 *
+	 * @return bool
+	 */
+	public static function hide_application_attachments() {
+		if ( get_option( 'awsm_hide_uploaded_files' ) === 'hide_files' ) {
+			return true;
+		}
+		return ! current_user_can( 'edit_others_applications' );
+	}
+
 	public function list_attachments( $query ) {
 		if ( is_admin() && $query->is_main_query() ) {
 			$screen = get_current_screen();
-			if ( ! empty( $screen ) && $screen->id === 'upload' && $screen->post_type === 'attachment' ) {
+			if ( ! empty( $screen ) && $screen->id === 'upload' && $screen->post_type === 'attachment' && self::hide_application_attachments() ) {
 				$meta_query = $query->get( 'meta_query' );
 				$query->set( 'meta_query', self::get_attachments_meta_query( $meta_query ) );
+				$query->set( 'awsm_exclude_applications', true );
 			}
 		}
 	}
 
 	public function grid_attachments( $query ) {
-		if ( is_admin() ) {
-			$meta_query          = isset( $query['meta_query'] ) ? $query['meta_query'] : array();
-			$query['meta_query'] = self::get_attachments_meta_query( $meta_query );
+		if ( is_admin() && self::hide_application_attachments() ) {
+			$meta_query                         = isset( $query['meta_query'] ) ? $query['meta_query'] : array();
+			$query['meta_query']                = self::get_attachments_meta_query( $meta_query );
+			$query['awsm_exclude_applications'] = true;
 		}
 		return $query;
+	}
+
+	/**
+	 * Exclude attachments whose parent is an application, wherever the file is stored. The meta query
+	 * above only matches files in the plugin's upload directory.
+	 */
+	public function application_attachments_where( $where, $query ) {
+		if ( $query->get( 'awsm_exclude_applications' ) ) {
+			global $wpdb;
+			$where .= $wpdb->prepare( " AND {$wpdb->posts}.post_parent NOT IN ( SELECT awsm_app.ID FROM {$wpdb->posts} AS awsm_app WHERE awsm_app.post_type = %s )", 'awsm_job_application' );
+		}
+		return $where;
 	}
 
 	public static function is_application_attachment( $attachment_id ) {
