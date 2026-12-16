@@ -231,7 +231,7 @@ Yes. You can view, filter, and manage applications from your dashboard.
 
 ## Changelog
 
-**V 4.3.3 – 2026-12-15**
+**V 4.3.3 – 2026-12-16**
 * Security: Fixed a shortcode injection issue in the job listing block search, where a crafted search query could execute registered shortcodes.
 * Minor bug fixes and code improvements.
 
