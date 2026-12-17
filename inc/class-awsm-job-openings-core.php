@@ -46,6 +46,7 @@ class AWSM_Job_Openings_Core {
 
 		// Hiring Panelist - view-only access to applications.
 		add_filter( 'map_meta_cap', array( $this, 'restrict_hiring_panelist_application_caps' ), 10, 4 );
+		add_filter( 'user_has_cap', array( $this, 'revoke_inactive_hiring_panelist_caps' ), 10, 4 );
 	}
 
 	public static function init() {
@@ -147,6 +148,68 @@ class AWSM_Job_Openings_Core {
 		}
 
 		return array( 'do_not_allow' );
+	}
+
+	/**
+	 * The 'hiring_panelist' role belongs to the Interviews add-on, which scopes a panelist to the
+	 * applications they are assigned to. Without that add-on the scoping is gone, so any
+	 * capabilities still stored on the role (older add-on versions stored application caps on it
+	 * and left them there on deactivation) would give every panelist access to every application,
+	 * resume and export. Unless the add-on reports itself as active through the
+	 * 'awsm_jobs_hiring_panelist_enabled' filter, this drops every capability that comes only from
+	 * the role, keeping 'read'. Capabilities from the user's other roles, or granted to the user
+	 * directly, are kept.
+	 *
+	 * @param bool[]   $allcaps All capabilities of the user.
+	 * @param string[] $caps    Primitive capabilities being checked.
+	 * @param array    $args    Requested capability and its arguments.
+	 * @param WP_User  $user    The user.
+	 * @return bool[]
+	 */
+	public function revoke_inactive_hiring_panelist_caps( $allcaps, $caps, $args, $user ) {
+		if ( ! $user instanceof WP_User || ! in_array( 'hiring_panelist', (array) $user->roles, true ) ) {
+			return $allcaps;
+		}
+
+		/**
+		 * Whether the add-on that manages the 'hiring_panelist' role is active.
+		 *
+		 * @since 4.3.4
+		 *
+		 * @param bool $enabled Default false.
+		 */
+		if ( apply_filters( 'awsm_jobs_hiring_panelist_enabled', false ) ) {
+			return $allcaps;
+		}
+
+		$panelist_role = get_role( 'hiring_panelist' );
+		if ( ! $panelist_role ) {
+			return $allcaps;
+		}
+
+		$kept_caps = array();
+		foreach ( (array) $user->roles as $role_name ) {
+			if ( 'hiring_panelist' === $role_name ) {
+				continue;
+			}
+			$role = get_role( $role_name );
+			if ( $role ) {
+				$kept_caps = array_merge( $kept_caps, array_filter( $role->capabilities ) );
+			}
+		}
+		foreach ( (array) $user->caps as $cap => $grant ) {
+			if ( ! wp_roles()->is_role( $cap ) ) {
+				$kept_caps[ $cap ] = $grant;
+			}
+		}
+
+		foreach ( array_keys( $panelist_role->capabilities ) as $cap ) {
+			if ( 'read' !== $cap && ! isset( $kept_caps[ $cap ] ) ) {
+				unset( $allcaps[ $cap ] );
+			}
+		}
+
+		return $allcaps;
 	}
 
 	public function register() {
