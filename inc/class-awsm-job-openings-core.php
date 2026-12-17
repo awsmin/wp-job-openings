@@ -22,6 +22,10 @@ class AWSM_Job_Openings_Core {
 		add_filter( 'ajax_query_attachments_args', array( $this, 'grid_attachments' ), 100 );
 		add_filter( 'posts_where', array( $this, 'application_attachments_where' ), 10, 2 );
 
+		// Hide application files from the REST media endpoint, including resumes orphaned by older versions.
+		add_filter( 'rest_attachment_query', array( $this, 'rest_attachments_query' ), 100 );
+		add_filter( 'rest_request_before_callbacks', array( $this, 'rest_application_attachment_access' ), 10, 3 );
+
 		// Application ownership follows the job's author, not the applicant. Priority 5 so the
 		// restrictions below and in add-ons (priority 10) still apply on top of it.
 		add_filter( 'map_meta_cap', array( $this, 'application_owner_meta_cap' ), 5, 4 );
@@ -510,6 +514,46 @@ class AWSM_Job_Openings_Core {
 			$query['awsm_exclude_applications'] = true;
 		}
 		return $query;
+	}
+
+	/**
+	 * Leave application files out of the REST media collection (/wp/v2/media).
+	 *
+	 * The REST controller lets anyone read an 'inherit' attachment whose parent is readable. When an
+	 * application is deleted, core moves its remaining attachments to the job, so a resume orphaned by
+	 * an older version is listed publicly with the applicant's name and file URL. Such files still sit
+	 * in the plugin's upload directory, which the meta query matches.
+	 *
+	 * @param array $args WP_Query arguments.
+	 * @return array
+	 */
+	public function rest_attachments_query( $args ) {
+		if ( self::hide_application_attachments() ) {
+			$meta_query                        = isset( $args['meta_query'] ) ? $args['meta_query'] : array();
+			$args['meta_query']                = self::get_attachments_meta_query( $meta_query );
+			$args['awsm_exclude_applications'] = true;
+		}
+		return $args;
+	}
+
+	/**
+	 * Deny single-item REST requests (/wp/v2/media/<id> and its sub-routes) for an application file the
+	 * current user cannot read, with the same 404 core returns for a missing item.
+	 *
+	 * @param WP_REST_Response|WP_HTTP_Response|WP_Error|mixed $response Result to send, if any.
+	 * @param array                                            $handler  Route handler.
+	 * @param WP_REST_Request                                  $request  Request.
+	 * @return WP_REST_Response|WP_HTTP_Response|WP_Error|mixed
+	 */
+	public function rest_application_attachment_access( $response, $handler, $request ) {
+		if ( is_wp_error( $response ) || ! preg_match( '#^/wp/v2/media/(\d+)(?:/|$)#', $request->get_route(), $matches ) ) {
+			return $response;
+		}
+		$attachment_id = absint( $matches[1] );
+		if ( self::is_application_attachment( $attachment_id ) && ! current_user_can( 'read_post', $attachment_id ) ) {
+			return new WP_Error( 'rest_post_invalid_id', __( 'Invalid post ID.', 'default' ), array( 'status' => 404 ) );
+		}
+		return $response;
 	}
 
 	/**
