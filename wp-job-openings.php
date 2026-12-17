@@ -2572,12 +2572,25 @@ class AWSM_Job_Openings {
 		}
 	}
 
+	/**
+	 * Delete every attachment of an application when the application is permanently deleted.
+	 *
+	 * Core re-parents attachments left on a deleted post to that post's parent (the job), where they
+	 * inherit its public status, so any attachment besides the resume must go with the application.
+	 *
+	 * @param int $post_id The post ID.
+	 */
 	public function delete_attachment_post( $post_id ) {
-		if ( get_post_type( $post_id ) === 'awsm_job_application' ) {
-			$attachment_id = get_post_meta( $post_id, 'awsm_attachment_id', true );
-			if ( ! empty( $attachment_id ) ) {
-				wp_delete_attachment( $attachment_id );
-			}
+		if ( get_post_type( $post_id ) !== 'awsm_job_application' ) {
+			return;
+		}
+		$attachment_ids = wp_list_pluck( get_attached_media( '', $post_id ), 'ID' );
+		$resume_id      = absint( get_post_meta( $post_id, 'awsm_attachment_id', true ) );
+		if ( $resume_id && get_post_type( $resume_id ) === 'attachment' ) {
+			$attachment_ids[] = $resume_id;
+		}
+		foreach ( array_unique( array_map( 'absint', $attachment_ids ) ) as $attachment_id ) {
+			wp_delete_attachment( $attachment_id, true );
 		}
 	}
 
