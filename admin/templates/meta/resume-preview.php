@@ -23,24 +23,24 @@ do_action( 'awsm_resume_preview_mb_init', $post->ID );
 		<?php
 		elseif ( $attachment_url ) :
 			$file_extension = strtolower( pathinfo( $attachment_url, PATHINFO_EXTENSION ) );
+			$preview_src    = '';
+			if ( $file_extension === 'pdf' ) {
+				$preview_src = $attachment_url;
+			} elseif ( in_array( $file_extension, array( 'doc', 'docx', 'ppt', 'pptx', 'xls', 'xlsx' ), true ) ) {
+				$preview_src = 'https://view.officeapps.live.com/op/embed.aspx?src=' . urlencode( $attachment_url );
+			}
 			?>
 			<div class="awsm-document-preview">
-				<div class="awsm-preview-loader">
-					<span class="awsm-preview-spinner"><img src="<?php echo esc_url( admin_url( 'images/spinner-2x.gif' ) ); ?>" width="32" height="32" alt="" /></span>
-					<button type="button" class="awsm-preview-reload-btn">
-						&#8635; <?php esc_html_e( 'Reload Preview', 'wp-job-openings' ); ?>
-					</button>
-				</div>
-			<?php if ( $file_extension === 'pdf' ) : ?>
+				<?php if ( $preview_src ) : ?>
+					<?php // The loader shows until the preview frame loads, so only a file with a preview has one. ?>
+					<div class="awsm-preview-loader">
+						<span class="awsm-preview-spinner"><img src="<?php echo esc_url( admin_url( 'images/spinner-2x.gif' ) ); ?>" width="32" height="32" alt="" /></span>
+						<button type="button" class="awsm-preview-reload-btn">
+							&#8635; <?php esc_html_e( 'Reload Preview', 'wp-job-openings' ); ?>
+						</button>
+					</div>
 					<iframe
-						data-src="<?php echo esc_url( $attachment_url ); ?>"
-						class="awsm-preview-frame"
-						style="width: 100%; height: 400px; border: none;"
-						frameborder="0">
-					</iframe>
-				<?php elseif ( in_array( $file_extension, array( 'doc', 'docx', 'ppt', 'pptx', 'xls', 'xlsx' ) ) ) : ?>
-					<iframe
-						data-src="<?php echo esc_url( 'https://view.officeapps.live.com/op/embed.aspx?src=' . urlencode( $attachment_url ) ); ?>"
+						data-src="<?php echo esc_url( $preview_src ); ?>"
 						class="awsm-preview-frame"
 						style="width: 100%; height: 400px; border: none;"
 						frameborder="0">
