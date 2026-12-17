@@ -5,13 +5,14 @@ fixes. It runs on its own once the code change is in place. Don't wait for the u
 and don't offer them as an optional extra. Generating, running, and reporting the tests is part of
 finishing the task.
 
-The browser-level suite for this plugin does **not** live in this repo. It lives in the sibling
-**`pro-pack-for-wp-job-openings`** repo under `tests/e2e/`, with free-plugin coverage in
-`tests/e2e/tests/free/`. All generated tests go there. Read that repo's `wp-e2e-playwright` skill
-(`.claude/skills/wp-e2e-playwright/`): its `references/test-patterns.md`, `references/plugin-tests.md`
-(selectors, admin URLs, REST paths, timeouts) and `references/known-issues.md` (datepicker, Select2,
-iframe canvas, welcome modal, reCAPTCHA, AJAX submit and other workarounds) are the source of truth
-for *how* to write a spec. This file covers *when*, *what*, and *how to report*.
+The browser-level suite for this plugin lives **in this repo**, under `tests/e2e/`
+(`playwright.config.ts`, `config/global-setup.ts`, specs in `tests/e2e/tests/`). All generated tests
+go there. The suite was copied from the Pro Pack repo's free-plugin specs and uses the same config
+and conventions. Pro Pack's `wp-e2e-playwright` skill documents those conventions; read its
+references at `../pro-pack-for-wp-job-openings/.claude/skills/wp-e2e-playwright/references/`: `test-patterns.md`, `plugin-tests.md` (selectors, admin URLs, REST
+paths, timeouts) and `known-issues.md` (datepicker, Select2, iframe canvas, welcome modal,
+reCAPTCHA, AJAX submit and other workarounds). They are the source of truth for *how* to write a
+spec. This file covers *when*, *what*, and *how to report*.
 
 ---
 
@@ -46,7 +47,7 @@ git status --short
 
 For each changed file, map it to a user-facing surface and to existing coverage:
 
-| Changed path (this repo) | Surface | Existing spec in Pro Pack `tests/e2e/tests/free/` |
+| Changed path (this repo) | Surface | Existing spec in `tests/e2e/tests/` |
 |---|---|---|
 | `blocks/src/**`, `inc/class-awsm-job-openings-block.php`, `inc/template-functions-block.php`, `inc/templates/block-files/**` | Job Listings block: editor inspector + frontend render | `Block_settings.spec.ts`, `Block_styles.spec.ts` |
 | `inc/class-awsm-job-openings-filters.php`, `assets/js/public/**` (listing/filter/search/pagination AJAX) | Frontend listing, search, filters, load-more | `Block_settings.spec.ts` (block only; shortcode has none) |
@@ -61,8 +62,8 @@ For each changed file, map it to a user-facing surface and to existing coverage:
 
 Then read the changed code paths and the matching existing spec(s) **before** planning, so new tests
 extend real behaviour rather than imagined behaviour. If the change touches a hook consumed by an
-add-on (see `wp-best-practices.md`), note which Pro Pack behaviour depends on it. That becomes a
-regression case.
+add-on (see `wp-best-practices.md`), note which Pro Pack behaviour depends on it, and flag that
+Pro Pack's own suite should be re-run too.
 
 ---
 
@@ -100,12 +101,10 @@ positive/negative cases, not 30 tests. A new feature gets the full matrix.
 
 ### Where
 
-- **Repo:** `pro-pack-for-wp-job-openings` → `tests/e2e/tests/free/` for anything this plugin owns.
-  (Use `tests/pro/` only if the behaviour needs Pro Pack active.)
-- **Branch:** Pro Pack is a separate git repo. Put the tests on a branch there with **the same name
-  as this repo's current branch**, created from Pro Pack's `dev-branch` if it doesn't exist yet
-  (check out the existing one if it does). Never commit onto whatever branch happens to be checked
-  out there, and never `git push`; commit locally and leave pushing to the user.
+- **Folder:** this repo's `tests/e2e/tests/`. Tests here must pass with **only the free plugin**
+  active. Behaviour that needs Pro Pack belongs in Pro Pack's own suite.
+- **Branch:** the same branch as the code change they cover, in this repo. Commit locally only if
+  asked; never `git push`.
 - **Extend vs. new file:** if the change belongs to a surface an existing spec already owns, add a
   new `test.describe` block to that spec. Otherwise create a new **`kebab-case.spec.ts`** file (the
   convention for new files; don't rename the existing `Block_settings.spec.ts`-style files).
@@ -118,7 +117,7 @@ The current specs each re-declare the same helpers (`dismissWelcomeModal`, `addT
 - Put shared helpers in **`tests/e2e/utils/`** (e.g. `editor.ts`, `jobs.ts`, `terms.ts`) as named
   exports. Before writing a helper, check whether it already exists there; extend it rather than
   duplicating. Port the existing implementations from the specs (they encode real workarounds; see
-  the Pro Pack skill's `known-issues.md`) instead of rewriting them from scratch.
+  `known-issues.md`) instead of rewriting them from scratch.
 - Put page objects in **`tests/e2e/page-objects/`**, one class per screen or component the new tests
   drive, e.g. `JobListingsBlockInspector` (panel open/toggle helpers), `JobListingsFrontend` (search,
   filters, items, pagination), `ApplicationForm` (fill, upload, submit, read errors),
@@ -140,7 +139,7 @@ The current specs each re-declare the same helpers (`dismissWelcomeModal`, `addT
   semicolons, a file header comment listing the TC IDs it covers.
 - **Locators, in priority order:** `getByRole` / `getByLabel` / `getByText` → the plugin's stable
   hooks (`awsm-*` classes, `name="awsm_applicant_*"`, ids and `data-awsm-*` attributes listed in
-  Pro Pack's `plugin-tests.md`) → WordPress component classes scoped with `.filter( { hasText } )`.
+  `plugin-tests.md`) → WordPress component classes scoped with `.filter( { hasText } )`.
   No XPath, no generated/hashed class names, and no `.nth()` unless the order is itself under test.
   Block-editor content goes through `editor.canvas`. After a `page.goto()`, use
   `page.frameLocator( 'iframe[name="editor-canvas"]' )`.
@@ -155,7 +154,7 @@ The current specs each re-declare the same helpers (`dismissWelcomeModal`, `addT
 - **No machine-specific values:** URLs come from `process.env.WP_BASE_URL` / relative admin paths;
   upload files use inline buffers (`setInputFiles( { name, mimeType, buffer } )`), never absolute
   paths like `D:/Downloads/...`.
-- **Timeouts:** follow the table in Pro Pack's `plugin-tests.md` (`test.setTimeout( 120000 )` for
+- **Timeouts:** follow the table in `plugin-tests.md` (`test.setTimeout( 120000 )` for
   publish + frontend visit, etc.). Don't raise the global config.
 - **Tags:** put `@regression` in the title of regression cases (`test( 'TC-05 search still narrows
   results @regression', … )`) so they can be selected with `--grep @regression`.
@@ -169,15 +168,15 @@ The current specs each re-declare the same helpers (`dismissWelcomeModal`, `addT
 
 ### Preflight: check each item, don't assume
 
-Run from the Pro Pack plugin root (`../pro-pack-for-wp-job-openings`):
+Run from this repo's root:
 
 | Check | Command | If it fails |
 |---|---|---|
-| Dependencies installed | `ls node_modules/@playwright/test node_modules/@wordpress/e2e-test-utils-playwright` | Ask the user before running `npm ci` (it rewrites `node_modules` and runs the postinstall patch). |
+| Dependencies installed | `ls node_modules/@playwright/test node_modules/@wordpress/e2e-test-utils-playwright` | Run `npm install` (it also runs the postinstall patch for `@wordpress/e2e-test-utils-playwright`). Ask the user first if it would change `package-lock.json` beyond adding missing packages. |
 | Browsers installed | `npx playwright --version` and a dry run (`--list`) | `npx playwright install chromium` (ask first). |
 | `.env` present | `test -f tests/e2e/.env` | **Blocked.** Never create it with guessed credentials. Ask the user, or report as not executed. |
 | Site reachable | `curl -s -o /dev/null -w '%{http_code}' "$WP_BASE_URL/wp-login.php"` → 200 | **Blocked**: report "environment unavailable". |
-| Site runs *this* checkout | Confirm `WP_BASE_URL` is the site whose `wp-content/plugins/wp-job-openings` is this working copy (here: `devawslocal`), and the plugin is active | Results would test different code. Report it and don't present them as verification of the change. |
+| Site runs *this* checkout | Confirm `WP_BASE_URL` is the site whose `wp-content/plugins/wp-job-openings` is this working copy (here: `http://devawslocal.local`), the plugin is active, and **Pro Pack is inactive** (several specs assert free-only states such as `.is-pro-locked`) | Results would test different code. Report it and don't present them as verification of the change. |
 | Built assets are current | If `blocks/src/**` or `assets/` sources changed: `cd blocks && npm run build` / `npm run build` in this repo | Rebuild first. Otherwise you're testing stale JS/CSS. |
 | Specs compile | `npx playwright test --config=tests/e2e/playwright.config.ts --list` | Fix the TypeScript errors before running. |
 
@@ -186,21 +185,21 @@ Run from the Pro Pack plugin root (`../pro-pack-for-wp-job-openings`):
 ```bash
 # 1. New/changed specs: chromium, headless, readable output
 npx playwright test --config=tests/e2e/playwright.config.ts \
-  tests/free/<spec>.spec.ts --project=chromium --reporter=list
+  tests/<spec>.spec.ts --project=chromium --reporter=list
 
 # 2. Regression: the existing specs mapped in step 1 (or --grep @regression)
 npx playwright test --config=tests/e2e/playwright.config.ts \
-  tests/free/<existing-spec>.spec.ts --project=chromium --reporter=list
+  tests/<existing-spec>.spec.ts --project=chromium --reporter=list
 
 # 3. Cross-browser, once chromium is green and the change is UI-visible
 npx playwright test --config=tests/e2e/playwright.config.ts \
-  tests/free/<spec>.spec.ts --project=firefox --project=webkit --reporter=list
+  tests/<spec>.spec.ts --project=firefox --project=webkit --reporter=list
 ```
 
 (The `npm run test:e2e*` scripts run `--headed`. Use the direct `npx` form above for agent runs.
-File arguments are a filter matched against each spec's path, so `tests/free/<spec>` and the
-full `tests/e2e/tests/free/<spec>` both work.) The HTML report still lands in
-`playwright-report/` and traces in `test-results/` at the Pro Pack root.
+File arguments are a filter matched against each spec's path, so `tests/<spec>` and the
+full `tests/e2e/tests/<spec>` both work.) The HTML report lands in `playwright-report/` and traces
+in `test-results/` at this repo's root (both gitignored).
 
 If the full suite is long, running only the affected specs is fine. Say so in the summary rather
 than implying the whole suite passed.
@@ -233,11 +232,11 @@ Every task summary for this repo ends with this section (fill it in, delete noth
 ### Playwright tests
 
 **Change analysed:** <one line: files/surfaces touched>
-**Test location:** pro-pack-for-wp-job-openings @ branch `<branch>` (uncommitted | commit <sha>)
+**Test location:** this repo @ branch `<branch>` (uncommitted | commit <sha>)
 
 | ID | Category | Scenario | File | Result |
 |----|----------|----------|------|--------|
-| TC-01 | positive | … | tests/free/<spec>.spec.ts | ✅ pass (chromium) |
+| TC-01 | positive | … | tests/e2e/tests/<spec>.spec.ts | ✅ pass (chromium) |
 | TC-02 | negative | … | … | ❌ fail → fixed (product bug: …) |
 | TC-05 | regression | … | … | ⚠ not run (env) |
 

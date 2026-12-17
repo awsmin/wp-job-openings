@@ -23,13 +23,12 @@ generic WordPress advice.
   `auto-delete-applications-add-on-for-wp-job-openings`, `user-access-control-for-wp-job-openings`.
   **Any hook this plugin defines is a real cross-plugin contract with all of them**, not an internal
   implementation detail — see `references/wp-best-practices.md`.
-- No PHPUnit suite exists in this repo (`tests/` contains only `tests/phpstan/bootstrap.php`).
-  Verification runs through PHPStan (static analysis) and, indirectly, the **sibling Pro Pack
-  repo's** Playwright e2e suite, which has a `tests/free/` split that exercises this plugin's own
-  features. See `references/testing.md`.
+- No PHPUnit suite exists in this repo. Verification runs through PHPStan (static analysis,
+  `tests/phpstan/`) and this repo's own **Playwright e2e suite** (`tests/e2e/`, run with
+  `npm run test:e2e*`). See `references/testing.md`.
 - No custom REST endpoints exist (`register_rest_route()` — zero matches in this codebase). The
   `awsm_job_openings` CPT has `show_in_rest => true` (core default routes only, e.g. used by the
-  sibling e2e suite for taxonomy-term setup) — that's WordPress core behavior, not this plugin's own
+  e2e suite for taxonomy-term setup) — that's WordPress core behavior, not this plugin's own
   endpoint code. See `references/wp-best-practices.md`.
 
 ## The core architectural fact: this plugin *is* the extension point
@@ -61,12 +60,11 @@ until this phase has run and been reported:
    interactions, form validation & error handling, UI elements & navigation, edge cases &
    boundaries, and regression of impacted functionality. Each category is covered or marked
    N/A with a reason.
-3. **Generate** the specs in the sibling Pro Pack repo's existing suite
-   (`pro-pack-for-wp-job-openings/tests/e2e/tests/free/`), on a dedicated branch there, following
-   its config, folder layout, naming, and coding conventions, with reliable locators, shared
-   utilities in `tests/e2e/utils/`, and page objects in `tests/e2e/page-objects/`.
+3. **Generate** the specs in this repo's suite (`tests/e2e/tests/`), on the same branch as the
+   change, following its config, folder layout, naming, and coding conventions, with reliable
+   locators, shared utilities in `tests/e2e/utils/`, and page objects in `tests/e2e/page-objects/`.
 4. **Execute** them when the environment is available (deps, `tests/e2e/.env`, reachable site that
-   runs this checkout); otherwise record exactly which preflight check blocked execution.
+   runs this checkout with Pro Pack inactive); otherwise record exactly which preflight check blocked execution.
 5. **Analyse failures**: product bug, test defect, environment, or pre-existing. Fix product bugs in
    the plugin code and test defects in the test, then re-run.
 6. **Report** the generated tests and the execution results in the development summary, using the
@@ -105,8 +103,8 @@ Work through the relevant sections for the task at hand; not every task touches 
    built on a false assumption of coverage. See `references/accessibility.md`.
 9. **Internationalization** — text domain, `translators:` comment conventions, the narrow WPML
    integration for dynamically-created taxonomy labels. See `references/i18n.md`.
-10. **Testing** — what verification actually exists (PHPStan only, in this repo) and where the real
-    e2e coverage for this plugin's features actually lives. See `references/testing.md`.
+10. **Testing** — what verification exists in this repo (PHPStan + the Playwright e2e suite in
+    `tests/e2e/`). See `references/testing.md`.
 11. **This repo's own concerns** — CPTs/custom capabilities/custom role, the Settings-API-lite
     pattern, opt-in destructive uninstall, activation/deactivation specifics. See
     `references/project-specifics.md`.
@@ -129,8 +127,8 @@ Before considering a task done in this repo:
   before implementing rather than renaming/re-signaturing unilaterally.
 - If the change touches AJAX/file upload/applicant-form code, re-check nonce + capability +
   validation per `references/security.md` — this is the plugin's largest untrusted-input surface.
-- The Playwright phase has run: tests for the change are generated in the sibling repo's
-  `tests/e2e/tests/free/` (new spec or extension of the existing one), the new specs plus the
+- The Playwright phase has run: tests for the change are generated in
+  `tests/e2e/tests/` (new spec or extension of the existing one), the new specs plus the
   impacted existing specs were executed (or the blocking preflight check is named), every failure
   is triaged, and the **"Playwright tests" section is in the development summary**. See
   `references/playwright-test-generation.md`.

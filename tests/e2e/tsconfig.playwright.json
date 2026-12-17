@@ -1,0 +1,10 @@
+{
+	"extends": "./tsconfig.json",
+	"compilerOptions": {
+		"paths": {
+			"@wordpress/e2e-test-utils-playwright": [
+				"../../node_modules/@wordpress/e2e-test-utils-playwright/build/index.js"
+			]
+		}
+	}
+}
