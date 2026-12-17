@@ -7,6 +7,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 class AWSM_Job_Openings_Core {
 	private static $instance = null;
 
+	/**
+	 * Bump to grant capabilities added to get_caps() or add_custom_role() to existing installs.
+	 */
+	const ROLES_VERSION = 1;
+
+	const ROLES_VERSION_OPTION = 'awsm_jobs_roles_version';
+
 	public function __construct() {
 		add_action( 'init', array( $this, 'register_post_types' ), 5 );
 
@@ -141,15 +148,48 @@ class AWSM_Job_Openings_Core {
 	public function register() {
 		$this->unregister_awsm_job_openings_post_type();
 		$this->register_post_types();
-		$this->manage_default_roles_caps();
-		$this->add_custom_role();
+		$this->maybe_setup_roles();
 		$this->create_upload_directory();
 	}
 
+	/**
+	 * Roles and capabilities are left untouched on deactivation: removing them here and granting the
+	 * defaults again on activation reset every change a site owner (or an add-on) made to the roles.
+	 * The opt-in uninstall removes them.
+	 */
 	public function unregister() {
 		$this->unregister_awsm_job_openings_post_type();
-		$this->manage_default_roles_caps( 'remove' );
-		$this->remove_custom_role();
+	}
+
+	/**
+	 * Grant the default capabilities and create the 'hr' role once per roles version, so that
+	 * reactivating the plugin does not undo capabilities a site owner removed.
+	 */
+	public function maybe_setup_roles() {
+		if ( intval( get_option( self::ROLES_VERSION_OPTION ) ) >= self::ROLES_VERSION ) {
+			return;
+		}
+		$this->manage_default_roles_caps();
+		$this->add_custom_role();
+		update_option( self::ROLES_VERSION_OPTION, self::ROLES_VERSION );
+	}
+
+	/**
+	 * Installs set up before the roles version existed already had their roles configured on an
+	 * earlier activation: record the version without granting the defaults again. If the plugin's
+	 * capabilities are missing (it was never activated, or an older version's deactivation removed
+	 * them), set the roles up instead.
+	 */
+	public function maybe_migrate_roles_version() {
+		if ( get_option( self::ROLES_VERSION_OPTION ) !== false ) {
+			return;
+		}
+		$administrator = get_role( 'administrator' );
+		if ( $administrator && $administrator->has_cap( 'manage_awsm_jobs' ) ) {
+			update_option( self::ROLES_VERSION_OPTION, self::ROLES_VERSION );
+			return;
+		}
+		$this->maybe_setup_roles();
 	}
 
 	public function register_post_types() {
@@ -350,7 +390,7 @@ class AWSM_Job_Openings_Core {
 		return $caps;
 	}
 
-	private function manage_default_roles_caps( $action = 'add' ) {
+	private function manage_default_roles_caps() {
 		$caps      = $this->get_caps();
 		$role_caps = array(
 			'administrator' => array_merge( $caps['level_1'], $caps['level_2'], $caps['level_3'], $caps['level_4'] ),
@@ -362,11 +402,7 @@ class AWSM_Job_Openings_Core {
 			$role = get_role( $slug );
 			if ( $role ) {
 				foreach ( $current_caps as $current_cap => $value ) {
-					if ( $action === 'remove' ) {
-						$role->remove_cap( $current_cap );
-					} else {
-						$role->add_cap( $current_cap );
-					}
+					$role->add_cap( $current_cap );
 				}
 			}
 		}
@@ -378,12 +414,6 @@ class AWSM_Job_Openings_Core {
 		$hr_caps['read']         = true;
 		$hr_caps['upload_files'] = true;
 		add_role( 'hr', __( 'HR', 'wp-job-openings' ), $hr_caps );
-	}
-
-	private function remove_custom_role() {
-		if ( get_role( 'hr' ) ) {
-			remove_role( 'hr' );
-		}
 	}
 
 	public function unregister_awsm_job_openings_post_type() {

@@ -292,6 +292,7 @@ class AWSM_Job_Openings {
 	}
 
 	public function upgrade() {
+		$this->awsm_core->maybe_migrate_roles_version();
 
 		if ( intval( get_option( 'awsm_jobs_upgrade_count' ) ) !== 1 ) {
 			$upload_dir = wp_upload_dir();
