@@ -23,8 +23,6 @@ class AWSM_Job_Openings_Core {
 		// Restrict read access to application attachments (resumes).
 		add_filter( 'map_meta_cap', array( $this, 'application_attachment_meta_cap' ), 10, 4 );
 		add_filter( 'oembed_response_data', array( $this, 'application_attachment_oembed_data' ), 10, 2 );
-		add_filter( 'rest_attachment_query', array( $this, 'application_attachment_rest_query' ) );
-		add_filter( 'rest_request_before_callbacks', array( $this, 'application_attachment_rest_request' ), 10, 3 );
 
 		add_filter( 'post_updated_messages', array( $this, 'job_updated_messages' ) );
 		add_filter( 'bulk_post_updated_messages', array( $this, 'jobs_bulk_updated_messages' ), 10, 2 );
@@ -498,47 +496,6 @@ class AWSM_Job_Openings_Core {
 			return false;
 		}
 		return $data;
-	}
-
-	/**
-	 * Keep application files out of the REST media list (/wp/v2/media) for users who cannot manage
-	 * applications.
-	 *
-	 * A resume left behind when its application was deleted is re-attached by WordPress to the job,
-	 * which is public, and the REST API lets anyone read an attachment whose parent they can read.
-	 * The read_post check above does not stop that path, so these files are filtered out by their
-	 * upload directory instead.
-	 *
-	 * @param array $args WP_Query arguments for the media request.
-	 * @return array
-	 */
-	public function application_attachment_rest_query( $args ) {
-		if ( ! current_user_can( 'edit_others_applications' ) ) {
-			$meta_query         = isset( $args['meta_query'] ) ? $args['meta_query'] : array();
-			$args['meta_query'] = self::get_attachments_meta_query( $meta_query ); // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
-		}
-		return $args;
-	}
-
-	/**
-	 * Refuse a single application file (/wp/v2/media/<id>) to users who cannot read it, with the same
-	 * error WordPress gives for a missing attachment. Checked before the endpoint runs: its own read
-	 * check lets anyone read an attachment whose parent (the job) is public.
-	 *
-	 * @param WP_REST_Response|WP_HTTP_Response|WP_Error|mixed $response Result to send, or an earlier error.
-	 * @param array                                            $handler  Route handler.
-	 * @param WP_REST_Request                                  $request  The request.
-	 * @return WP_REST_Response|WP_HTTP_Response|WP_Error|mixed
-	 */
-	public function application_attachment_rest_request( $response, $handler, $request ) {
-		if ( is_wp_error( $response ) || ! preg_match( '#^/wp/v2/media/(\d+)$#', $request->get_route(), $matches ) ) {
-			return $response;
-		}
-		$attachment_id = (int) $matches[1];
-		if ( self::is_application_attachment( $attachment_id ) && ! current_user_can( 'read_post', $attachment_id ) ) {
-			return new WP_Error( 'rest_post_invalid_id', __( 'Invalid post ID.', 'wp-job-openings' ), array( 'status' => 404 ) );
-		}
-		return $response;
 	}
 
 	public function job_updated_messages( $messages ) {
