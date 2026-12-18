@@ -362,7 +362,10 @@ class AWSM_Job_Openings_Meta {
 				wp_die( esc_html__( 'Invalid id.', 'wp-job-openings' ) );
 			}
 			// The nonce isn't tied to the file, so don't serve media that doesn't belong to an application.
-			if ( ! AWSM_Job_Openings_Core::is_application_attachment( $attachment_id ) ) {
+			// Gate on the file's location on disk, not its parent post: any user who can edit a media
+			// item can reparent it to an application via the REST API, but cannot move the file into the
+			// plugin's upload directory, where every genuine resume and application file is stored.
+			if ( ! AWSM_Job_Openings_Core::is_stored_in_application_upload_dir( $attachment_id ) ) {
 				wp_die( esc_html__( 'You are not allowed to download this file.', 'wp-job-openings' ), '', array( 'response' => 403 ) );
 			}
 			$file_details = $this->get_attached_file_details( $attachment_id );

@@ -644,6 +644,41 @@ class AWSM_Job_Openings_Core {
 	}
 
 	/**
+	 * Whether an attachment's file is physically stored inside the plugin's own upload
+	 * directory (uploads/awsm-job-openings/).
+	 *
+	 * Unlike is_application_attachment(), this does not trust the attachment's parent post,
+	 * which any user able to edit the media item can change via the REST API. The file's
+	 * location on disk cannot be changed by reparenting, so this is safe to gate a download on.
+	 *
+	 * @param int $attachment_id Attachment ID.
+	 * @return bool
+	 */
+	public static function is_stored_in_application_upload_dir( $attachment_id ) {
+		if ( get_post_type( $attachment_id ) !== 'attachment' ) {
+			return false;
+		}
+		$file = get_attached_file( $attachment_id );
+		if ( ! is_string( $file ) || $file === '' ) {
+			return false;
+		}
+		$real_file = realpath( $file );
+		if ( $real_file === false ) {
+			return false;
+		}
+		$upload_dir = wp_get_upload_dir();
+		if ( empty( $upload_dir['basedir'] ) ) {
+			return false;
+		}
+		$base_dir = realpath( $upload_dir['basedir'] );
+		if ( $base_dir === false ) {
+			return false;
+		}
+		$app_dir = $base_dir . DIRECTORY_SEPARATOR . AWSM_JOBS_UPLOAD_DIR_NAME . DIRECTORY_SEPARATOR;
+		return strpos( $real_file, $app_dir ) === 0;
+	}
+
+	/**
 	 * Attachments inherit the 'publish' status of their parent application, which lets any user with
 	 * the 'read' capability read resumes. Require the application edit capability instead.
 	 */
