@@ -47,6 +47,11 @@ class AWSM_Job_Openings_Core {
 		// Hiring Panelist - view-only access to applications.
 		add_filter( 'map_meta_cap', array( $this, 'restrict_hiring_panelist_application_caps' ), 10, 4 );
 		add_filter( 'user_has_cap', array( $this, 'revoke_inactive_hiring_panelist_caps' ), 10, 4 );
+
+		// Scope the admin Applications list (and its status counts) to the current user's own
+		// jobs when they cannot manage others' applications. See scope_applications_by_job_author().
+		add_filter( 'parse_query', array( $this, 'scope_applications_by_job_author' ) );
+		add_filter( 'wp_count_posts', array( $this, 'scope_application_counts_by_job_author' ), 10, 2 );
 	}
 
 	public static function init() {
@@ -676,6 +681,107 @@ class AWSM_Job_Openings_Core {
 		}
 		$app_dir = $base_dir . DIRECTORY_SEPARATOR . AWSM_JOBS_UPLOAD_DIR_NAME . DIRECTORY_SEPARATOR;
 		return strpos( $real_file, $app_dir ) === 0;
+	}
+
+	/**
+	 * IDs of the jobs authored by a given user.
+	 *
+	 * @param int $user_id User ID.
+	 * @return int[]
+	 */
+	private function get_owned_job_ids( $user_id ) {
+		if ( ! $user_id ) {
+			return array();
+		}
+		return get_posts(
+			array(
+				'post_type'        => 'awsm_job_openings',
+				'author'           => $user_id,
+				'post_status'      => 'any',
+				'numberposts'      => -1,
+				'fields'           => 'ids',
+				'suppress_filters' => true,
+			)
+		);
+	}
+
+	/**
+	 * Limit the admin Applications list to applications for the current user's own jobs.
+	 *
+	 * HireZoot's ownership model is job-author based: a user who lacks edit_others_applications
+	 * may only manage applications submitted to jobs they posted. Core scopes list tables by the
+	 * post's own author, but applications are authored by the (anonymous) applicant, so without
+	 * this a user would see every application on the site in the list. Runs on the main query so
+	 * the restriction applies to All and to every status, job and date filter.
+	 *
+	 * @param WP_Query $query Query instance, passed by reference.
+	 */
+	public function scope_applications_by_job_author( $query ) {
+		global $pagenow;
+		if ( ! is_admin() || $pagenow !== 'edit.php' || ! $query->is_main_query() ) {
+			return;
+		}
+		if ( $query->get( 'post_type' ) !== 'awsm_job_application' ) {
+			return;
+		}
+		if ( current_user_can( 'edit_others_applications' ) ) {
+			return;
+		}
+		$job_ids = $this->get_owned_job_ids( get_current_user_id() );
+		// array( 0 ) matches no job, so a user who owns no job sees an empty list.
+		$query->set( 'post_parent__in', ! empty( $job_ids ) ? $job_ids : array( 0 ) );
+
+		// Core's list table scopes by the post's own author when the user lacks
+		// edit_others_applications and has authored at least one application (e.g. by applying
+		// while logged in). Applications are authored by the applicant, not the job owner, so
+		// that restriction is the wrong axis here and would hide the user's own jobs'
+		// applications. Our post_parent__in is the correct, job-author based scope; drop the
+		// author condition so the two do not combine into an empty result.
+		$query->set( 'author', '' );
+		$query->set( 'author__in', array() );
+		$query->set( 'author_name', '' );
+	}
+
+	/**
+	 * Recompute the application status counts (the All / New / Trash / custom-status view links)
+	 * so they match the list scoped by scope_applications_by_job_author().
+	 *
+	 * wp_count_posts() is not author-aware, so without this the view-link numbers would still show
+	 * site-wide totals for a user who can only see their own jobs' applications.
+	 *
+	 * @param object $counts An object of post counts by status.
+	 * @param string $type   Post type.
+	 * @return object
+	 */
+	public function scope_application_counts_by_job_author( $counts, $type ) {
+		if ( $type !== 'awsm_job_application' || current_user_can( 'edit_others_applications' ) ) {
+			return $counts;
+		}
+		if ( ! is_user_logged_in() ) {
+			return $counts;
+		}
+		$job_ids      = $this->get_owned_job_ids( get_current_user_id() );
+		$applications = get_posts(
+			array(
+				'post_type'        => 'awsm_job_application',
+				'post_status'      => array_keys( get_post_stati() ),
+				'numberposts'      => -1,
+				'fields'           => 'ids',
+				'post_parent__in'  => ! empty( $job_ids ) ? $job_ids : array( 0 ),
+				'suppress_filters' => true,
+			)
+		);
+		$tally = array_fill_keys( array_keys( get_post_stati() ), 0 );
+		foreach ( $applications as $application_id ) {
+			$status = get_post_status( $application_id );
+			if ( isset( $tally[ $status ] ) ) {
+				$tally[ $status ]++;
+			}
+		}
+		foreach ( $tally as $status => $count ) {
+			$counts->{$status} = $count;
+		}
+		return $counts;
 	}
 
 	/**
