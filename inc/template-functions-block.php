@@ -119,7 +119,7 @@ if ( ! function_exists( 'awsm_block_jobs_data_attrs' ) ) {
 		if ( ! empty( $attrs ) ) {
 			foreach ( $attrs as $name => $value ) {
 				if ( ! empty( $value ) ) {
-					$content .= sprintf( ' data-%s="%s"', esc_attr( $name ), esc_attr( $value ) );
+					$content .= sprintf( ' data-%s="%s"', esc_attr( $name ), AWSM_Job_Openings_Block::esc_attr_no_shortcode( $value ) );
 				}
 			}
 		}

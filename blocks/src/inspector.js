@@ -1,8 +1,9 @@
 import {__} from "@wordpress/i18n";
 import {useEffect, useRef, Fragment} from "@wordpress/element";
-import {useSelect} from "@wordpress/data";
+import {useSelect, useDispatch, select} from "@wordpress/data";
 import {
 	InspectorControls,
+	store as blockEditorStore,
 	PanelColorSettings,
 	__experimentalBorderRadiusControl as BorderRadiusControl
 } from "@wordpress/block-editor";
@@ -100,12 +101,28 @@ const WidgetInspectorControls = props => {
 	const block_job_listing = [];
 	const block_styles_panel = [];
 
+	const {__unstableMarkNextChangeAsNotPersistent: markNextChangeAsNotPersistent} = useDispatch( blockEditorStore );
+
 	useEffect( () => {
-		const expectedId = "block-" + clientId;
-		if ( ! blockId || blockId !== expectedId ) {
-			// Persist a stable, unique id so CSS variables can be scoped per-block on the frontend.
-			// Also regenerate on duplication (blockId won't match the new clientId).
-			setAttributes( {blockId: expectedId} );
+		// Persist a stable, unique id so CSS variables can be scoped per-block on the frontend.
+		// clientId is regenerated on every editor load, so never compare against it: only assign an id
+		// when the block has none, or when an earlier block already uses the same id (duplicated/copied block).
+		let needsId = ! blockId;
+		if ( ! needsId ) {
+			const {getClientIdsWithDescendants, getBlockName, getBlockAttributes} = select( blockEditorStore );
+			const clientIds = getClientIdsWithDescendants();
+			const ownIndex = clientIds.indexOf( clientId );
+			needsId = clientIds.slice( 0, ownIndex === -1 ? clientIds.length : ownIndex ).some(
+				id => id !== clientId &&
+					"wp-job-openings/blocks" === getBlockName( id ) &&
+					getBlockAttributes( id )?.blockId === blockId
+			);
+		}
+		if ( needsId ) {
+			if ( typeof markNextChangeAsNotPersistent === "function" ) {
+				markNextChangeAsNotPersistent();
+			}
+			setAttributes( {blockId: "block-" + clientId} );
 		}
 	}, [] );
 
