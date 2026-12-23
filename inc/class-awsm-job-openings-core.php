@@ -475,16 +475,32 @@ class AWSM_Job_Openings_Core {
 	/**
 	 * Attachments inherit the 'publish' status of their parent application, which lets any user with
 	 * the 'read' capability read resumes. Require the application edit capability instead.
+	 *
+	 * A logged-in applicant is the author of the files they uploaded, so core also lets an Author
+	 * edit or delete their own resume after applying. Editing or deleting a file needs the same
+	 * capability on the application, on top of what core asks for: this only ever restricts.
+	 *
+	 * @param string[] $caps    Primitive capabilities required.
+	 * @param string   $cap     Capability being checked.
+	 * @param int      $user_id User ID.
+	 * @param array    $args    Additional arguments, the post ID first.
+	 * @return string[]
 	 */
 	public function application_attachment_meta_cap( $caps, $cap, $user_id, $args ) {
-		if ( $cap !== 'read_post' || empty( $args[0] ) || ! self::is_application_attachment( $args[0] ) ) {
+		if ( ! in_array( $cap, array( 'read_post', 'edit_post', 'delete_post' ), true ) || empty( $args[0] ) || ! self::is_application_attachment( $args[0] ) ) {
 			return $caps;
 		}
 		$application_id = wp_get_post_parent_id( $args[0] );
-		if ( $application_id && get_post_type( $application_id ) === 'awsm_job_application' ) {
-			return map_meta_cap( 'edit_post', $user_id, $application_id );
+		$is_attached    = $application_id && get_post_type( $application_id ) === 'awsm_job_application';
+		if ( $cap === 'read_post' ) {
+			return $is_attached ? map_meta_cap( 'edit_post', $user_id, $application_id ) : array( 'edit_others_applications' );
 		}
-		return array( 'edit_others_applications' );
+		if ( $is_attached ) {
+			$application_caps = map_meta_cap( $cap, $user_id, $application_id );
+		} else {
+			$application_caps = array( $cap === 'edit_post' ? 'edit_others_applications' : 'delete_others_applications' );
+		}
+		return array_values( array_unique( array_merge( (array) $caps, $application_caps ) ) );
 	}
 
 	public function application_attachment_oembed_data( $data, $post ) {
