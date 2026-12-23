@@ -228,8 +228,6 @@ class AWSM_Job_Openings_Core {
 			return;
 		}
 
-		$application_count = $this->get_unviewed_applications_count();
-
 		$labels = array(
 			'name'               => __( 'Applications', 'wp-job-openings' ),
 			'singular_name'      => __( 'Application', 'wp-job-openings' ),
@@ -238,13 +236,9 @@ class AWSM_Job_Openings_Core {
 			'search_items'       => __( 'Search Applications', 'wp-job-openings' ),
 			'not_found'          => __( 'No Applications found', 'wp-job-openings' ),
 			'not_found_in_trash' => __( 'No Applications found in Trash', 'wp-job-openings' ),
-			'all_items'          => ( $application_count && ! current_user_can( 'hiring_panelist' ) )
-			? sprintf(
-			/* translators: Number of applications */
-				__( 'Applications %s', 'wp-job-openings' ),
-				'<span class="update-plugins">' . $application_count . '</span>'
-			)
-			: __( 'Applications', 'wp-job-openings' ),
+			// The unread count is added to the menu by AWSM_Job_Openings_Info::applications_menu_count(): post types
+			// are registered on every request, front end included, so nothing is counted here.
+			'all_items'          => __( 'Applications', 'wp-job-openings' ),
 		);
 
 		/**

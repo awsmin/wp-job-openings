@@ -1879,6 +1879,10 @@ class AWSM_Job_Openings {
 			}
 		}
 
+		// The specifications and their terms are for the Job Listings block's settings: queried only
+		// where a block editor (post, site, widgets, customizer) or a job screen can use them.
+		$needs_specs = $is_job_page || is_customize_preview() || ( ! empty( $screen ) && method_exists( $screen, 'is_block_editor' ) && $screen->is_block_editor() );
+
 		wp_localize_script(
 			'awsm-job-admin',
 			'awsmJobsAdmin',
@@ -1913,8 +1917,8 @@ class AWSM_Job_Openings {
 				'jobs_timezone_offset'      => self::get_jobs_timezone_offset(),
 				'specs_settings_url'        => admin_url( 'edit.php?post_type=awsm_job_openings&page=awsm-jobs-settings&tab=specifications&subtab=awsm-manage_spec-specifications-nav-subtab' ),
 				'filter_items_order'        => sanitize_text_field( get_option( 'awsm_jobs_filter_items_order', 'custom' ) ),
-				'awsm_filters'              => self::get_filter_specifications(),
-				'awsm_filters_block'        => AWSM_Job_Openings_Block::get_block_filter_specifications(),
+				'awsm_filters'              => $needs_specs ? self::get_filter_specifications() : array(),
+				'awsm_filters_block'        => $needs_specs ? AWSM_Job_Openings_Block::get_block_filter_specifications() : array(),
 				'awsm_featured_image_block' => AWSM_Job_Openings_Block::get_block_featured_image_size(),
 				'awsm_default_spec_keys'    => self::get_default_spec_keys(),
 			)
