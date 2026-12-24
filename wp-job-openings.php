@@ -1109,7 +1109,9 @@ class AWSM_Job_Openings {
 
 		$args = array(
 			'post_type'      => 'awsm_job_openings',
-			'post_status'    => array( 'publish', 'private' ),
+			// Only published jobs: 'expired' is public, so expiring a private job
+			// would make it readable by everyone.
+			'post_status'    => 'publish',
 			'posts_per_page' => -1,
 			'meta_query'     => array(
 				array(
@@ -1138,7 +1140,10 @@ class AWSM_Job_Openings {
 			$query->the_post();
 			// still doing some usual checking even if meta query is used!
 			$expiry_on_list = get_post_meta( get_the_ID(), 'awsm_set_exp_list', true );
-			if ( $expiry_on_list === 'set_listing' ) {
+			// The query arguments can be filtered: never expire a job that isn't already public.
+			$status_object = get_post_status_object( get_post_status() );
+			$is_public     = $status_object && $status_object->public;
+			if ( $expiry_on_list === 'set_listing' && $is_public ) {
 				$jobs                = array();
 				$jobs['ID']          = get_the_ID();
 				$jobs['post_status'] = 'expired';
