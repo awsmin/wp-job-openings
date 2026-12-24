@@ -814,6 +814,12 @@ class AWSM_Job_Openings {
 				),
 			);
 		}
+		// On screen, a user who can't manage others' applications sees only those to their own jobs.
+		// The email digest (WP-Cron) goes to HR and always covers every job.
+		if ( is_user_logged_in() && ! wp_doing_cron() && ! current_user_can( 'edit_others_applications' ) ) {
+			$job_ids                 = AWSM_Job_Openings_Core::get_owned_job_ids( get_current_user_id() );
+			$args['post_parent__in'] = ! empty( $job_ids ) ? $job_ids : array( 0 );
+		}
 		$applications = self::get_all_applications( $fields, $args );
 		return $applications;
 	}
