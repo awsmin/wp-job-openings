@@ -75,7 +75,7 @@ if ( ! function_exists( 'awsm_block_jobs_query' ) ) {
 				$current_filter_key = str_replace( '-', '__', $filter ) . $filter_suffix;
 
 				// Check if filter exists in URL ($_GET), else use stored option
-				if ( isset( $_GET[ $current_filter_key ] ) && ! empty( $_GET[ $current_filter_key ] ) ) {
+				if ( ! empty( $_GET[ $current_filter_key ] ) && is_string( $_GET[ $current_filter_key ] ) ) {
 					$term_slugs = explode( ',', sanitize_text_field( $_GET[ $current_filter_key ] ) );
 				} else {
 					// Fallback to stored option if URL parameter is missing

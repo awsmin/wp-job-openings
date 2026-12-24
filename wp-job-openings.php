@@ -2803,7 +2803,7 @@ class AWSM_Job_Openings {
 			$attrs['search'] = sanitize_text_field( $_GET['jq'] );
 		}
 
-		if ( isset( $_GET['sort'] ) ) {
+		if ( isset( $_GET['sort'] ) && is_string( $_GET['sort'] ) ) {
 			$attrs['sort'] = $_GET['sort'];
 		}
 
