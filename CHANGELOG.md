@@ -1,10 +1,14 @@
 ## Changelog
 
-### V 4.3.4 – 2026-12-21
+### V 4.3.4 – 2026-12-29
 * Security: Application files (resumes) can no longer be read by visitors through the REST API media endpoint, including resumes left over from applications deleted before 4.2.2. Users who can manage applications still have access, and other media is unaffected.
-* Fixed: The Resume Preview box showed a loading spinner that never stopped for files that can't be previewed, such as JPG and PNG. The spinner now shows only while a PDF or Office file preview is loading.
+* Security: Private jobs no longer become publicly readable after their expiry date. The hourly expiry check now leaves private jobs private.
+* Security: Logged-in applicants can no longer edit or delete the files of their own applications.
+* Security: Authors now see only the applications to their own jobs in the Applications list, its counts and the Overview page's Recent Applications.
 * Fixed: The Form Style setting showed "Plugin Based" as selected on sites where it had never been saved, while the application form used the theme style. The setting now matches the front end. New installations use "Plugin Based" by default.
 * Fixed: The Job Listings block with sidebar filters now follows the Form Style setting instead of always using the plugin style.
+* Fixed: The Jobs page, shortcode and block no longer crash when a listing filter, search or sort value in the URL is an array.
+* Improved: Unread applications are no longer counted on every request.
 * Minor bug fixes and code improvements.
 
 ### V 4.3.3 – 2026-12-16
