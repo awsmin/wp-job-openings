@@ -23,6 +23,8 @@ class AWSM_Job_Openings_Core {
 		// Restrict read access to application attachments (resumes).
 		add_filter( 'map_meta_cap', array( $this, 'application_attachment_meta_cap' ), 10, 4 );
 		add_filter( 'oembed_response_data', array( $this, 'application_attachment_oembed_data' ), 10, 2 );
+		add_filter( 'rest_attachment_query', array( $this, 'application_attachment_rest_query' ) );
+		add_filter( 'rest_request_before_callbacks', array( $this, 'application_attachment_rest_request' ), 10, 3 );
 
 		add_filter( 'post_updated_messages', array( $this, 'job_updated_messages' ) );
 		add_filter( 'bulk_post_updated_messages', array( $this, 'jobs_bulk_updated_messages' ), 10, 2 );
@@ -36,6 +38,11 @@ class AWSM_Job_Openings_Core {
 
 		// Hiring Panelist - view-only access to applications.
 		add_filter( 'map_meta_cap', array( $this, 'restrict_hiring_panelist_application_caps' ), 10, 4 );
+
+		// Users who can't manage others' applications see only those to their own jobs in the
+		// admin Applications list and its status counts.
+		add_action( 'parse_query', array( $this, 'scope_applications_by_job_author' ) );
+		add_filter( 'wp_count_posts', array( $this, 'scope_application_counts_by_job_author' ), 10, 2 );
 	}
 
 	public static function init() {
@@ -226,8 +233,6 @@ class AWSM_Job_Openings_Core {
 			return;
 		}
 
-		$application_count = $this->get_unviewed_applications_count();
-
 		$labels = array(
 			'name'               => __( 'Applications', 'wp-job-openings' ),
 			'singular_name'      => __( 'Application', 'wp-job-openings' ),
@@ -236,13 +241,9 @@ class AWSM_Job_Openings_Core {
 			'search_items'       => __( 'Search Applications', 'wp-job-openings' ),
 			'not_found'          => __( 'No Applications found', 'wp-job-openings' ),
 			'not_found_in_trash' => __( 'No Applications found in Trash', 'wp-job-openings' ),
-			'all_items'          => ( $application_count && ! current_user_can( 'hiring_panelist' ) )
-			? sprintf(
-			/* translators: Number of applications */
-				__( 'Applications %s', 'wp-job-openings' ),
-				'<span class="update-plugins">' . $application_count . '</span>'
-			)
-			: __( 'Applications', 'wp-job-openings' ),
+			// The unread count is added to the menu by AWSM_Job_Openings_Info::applications_menu_count(): post types
+			// are registered on every request, front end included, so nothing is counted here.
+			'all_items'          => __( 'Applications', 'wp-job-openings' ),
 		);
 
 		/**
@@ -270,6 +271,92 @@ class AWSM_Job_Openings_Core {
 		);
 
 		register_post_type( 'awsm_job_application', $args );
+	}
+
+	/**
+	 * IDs of the jobs a user posted, in every status: expired jobs are left out of WP_Query's 'any'.
+	 *
+	 * @param int $user_id User ID.
+	 * @return int[]
+	 */
+	public static function get_owned_job_ids( $user_id ) {
+		global $wpdb;
+		if ( ! $user_id ) {
+			return array();
+		}
+		$job_ids = $wpdb->get_col(
+			$wpdb->prepare(
+				"SELECT ID FROM {$wpdb->posts} WHERE post_type = 'awsm_job_openings' AND post_author = %d",
+				$user_id
+			)
+		);
+		return array_map( 'intval', $job_ids );
+	}
+
+	/**
+	 * Limit the admin Applications list to applications for the current user's own jobs, unless
+	 * they can manage others' applications.
+	 *
+	 * Core limits a list table by the post's own author, but an application belongs to the author
+	 * of its job (see application_owner_meta_cap()), so without this every application is listed.
+	 *
+	 * @param WP_Query $query Query instance.
+	 */
+	public function scope_applications_by_job_author( $query ) {
+		global $pagenow;
+		if ( ! is_admin() || $pagenow !== 'edit.php' || ! $query->is_main_query() || $query->get( 'post_type' ) !== 'awsm_job_application' ) {
+			return;
+		}
+		if ( current_user_can( 'edit_others_applications' ) ) {
+			return;
+		}
+		$job_ids = self::get_owned_job_ids( get_current_user_id() );
+		// An empty post_parent__in is ignored; 0 matches no application, so no jobs means an empty list.
+		$query->set( 'post_parent__in', ! empty( $job_ids ) ? $job_ids : array( 0 ) );
+
+		// Core adds its own author condition for a user who is the author of an application (older
+		// applications sent while logged in). It would hide the applications to their jobs.
+		$query->set( 'author', '' );
+		$query->set( 'author__in', array() );
+		$query->set( 'author_name', '' );
+	}
+
+	/**
+	 * Make the application counts by status (e.g. the All / New / Trash links) match the list
+	 * limited by scope_applications_by_job_author().
+	 *
+	 * Only on admin pages: the counts are also read when an application is submitted, for the
+	 * site-wide total behind the plugin rating notice (AWSM_Job_Openings::plugin_rating_check()).
+	 *
+	 * @param stdClass $counts Post counts by status.
+	 * @param string   $type   Post type.
+	 * @return stdClass
+	 */
+	public function scope_application_counts_by_job_author( $counts, $type ) {
+		if ( $type !== 'awsm_job_application' || ! is_admin() || wp_doing_ajax() || wp_doing_cron() ) {
+			return $counts;
+		}
+		if ( ! is_user_logged_in() || current_user_can( 'edit_others_applications' ) ) {
+			return $counts;
+		}
+
+		global $wpdb;
+		$rows = $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT a.post_status, COUNT( * ) AS total
+				FROM {$wpdb->posts} a
+				INNER JOIN {$wpdb->posts} j ON a.post_parent = j.ID AND j.post_type = 'awsm_job_openings'
+				WHERE a.post_type = 'awsm_job_application' AND j.post_author = %d
+				GROUP BY a.post_status",
+				get_current_user_id()
+			)
+		);
+
+		$scoped = (object) array_fill_keys( array_keys( get_object_vars( $counts ) ), 0 );
+		foreach ( $rows as $row ) {
+			$scoped->{$row->post_status} = (int) $row->total;
+		}
+		return $scoped;
 	}
 
 	public static function get_unviewed_applications_count() {
@@ -479,16 +566,32 @@ class AWSM_Job_Openings_Core {
 	/**
 	 * Attachments inherit the 'publish' status of their parent application, which lets any user with
 	 * the 'read' capability read resumes. Require the application edit capability instead.
+	 *
+	 * A logged-in applicant is the author of the files they uploaded, so core also lets an Author
+	 * edit or delete their own resume after applying. Editing or deleting a file needs the same
+	 * capability on the application, on top of what core asks for: this only ever restricts.
+	 *
+	 * @param string[] $caps    Primitive capabilities required.
+	 * @param string   $cap     Capability being checked.
+	 * @param int      $user_id User ID.
+	 * @param array    $args    Additional arguments, the post ID first.
+	 * @return string[]
 	 */
 	public function application_attachment_meta_cap( $caps, $cap, $user_id, $args ) {
-		if ( $cap !== 'read_post' || empty( $args[0] ) || ! self::is_application_attachment( $args[0] ) ) {
+		if ( ! in_array( $cap, array( 'read_post', 'edit_post', 'delete_post' ), true ) || empty( $args[0] ) || ! self::is_application_attachment( $args[0] ) ) {
 			return $caps;
 		}
 		$application_id = wp_get_post_parent_id( $args[0] );
-		if ( $application_id && get_post_type( $application_id ) === 'awsm_job_application' ) {
-			return map_meta_cap( 'edit_post', $user_id, $application_id );
+		$is_attached    = $application_id && get_post_type( $application_id ) === 'awsm_job_application';
+		if ( $cap === 'read_post' ) {
+			return $is_attached ? map_meta_cap( 'edit_post', $user_id, $application_id ) : array( 'edit_others_applications' );
 		}
-		return array( 'edit_others_applications' );
+		if ( $is_attached ) {
+			$application_caps = map_meta_cap( $cap, $user_id, $application_id );
+		} else {
+			$application_caps = array( $cap === 'edit_post' ? 'edit_others_applications' : 'delete_others_applications' );
+		}
+		return array_values( array_unique( array_merge( (array) $caps, $application_caps ) ) );
 	}
 
 	public function application_attachment_oembed_data( $data, $post ) {
@@ -496,6 +599,47 @@ class AWSM_Job_Openings_Core {
 			return false;
 		}
 		return $data;
+	}
+
+	/**
+	 * Keep application files out of the REST media list (/wp/v2/media) for users who cannot manage
+	 * applications.
+	 *
+	 * A resume left behind when its application was deleted is re-attached by WordPress to the job,
+	 * which is public, and the REST API lets anyone read an attachment whose parent they can read.
+	 * The read_post check above does not stop that path, so these files are filtered out by their
+	 * upload directory instead.
+	 *
+	 * @param array $args WP_Query arguments for the media request.
+	 * @return array
+	 */
+	public function application_attachment_rest_query( $args ) {
+		if ( ! current_user_can( 'edit_others_applications' ) ) {
+			$meta_query         = isset( $args['meta_query'] ) ? $args['meta_query'] : array();
+			$args['meta_query'] = self::get_attachments_meta_query( $meta_query ); // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
+		}
+		return $args;
+	}
+
+	/**
+	 * Refuse a single application file (/wp/v2/media/<id>) to users who cannot read it, with the same
+	 * error WordPress gives for a missing attachment. Checked before the endpoint runs: its own read
+	 * check lets anyone read an attachment whose parent (the job) is public.
+	 *
+	 * @param WP_REST_Response|WP_HTTP_Response|WP_Error|mixed $response Result to send, or an earlier error.
+	 * @param array                                            $handler  Route handler.
+	 * @param WP_REST_Request                                  $request  The request.
+	 * @return WP_REST_Response|WP_HTTP_Response|WP_Error|mixed
+	 */
+	public function application_attachment_rest_request( $response, $handler, $request ) {
+		if ( is_wp_error( $response ) || ! preg_match( '#^/wp/v2/media/(\d+)$#', $request->get_route(), $matches ) ) {
+			return $response;
+		}
+		$attachment_id = (int) $matches[1];
+		if ( self::is_application_attachment( $attachment_id ) && ! current_user_can( 'read_post', $attachment_id ) ) {
+			return new WP_Error( 'rest_post_invalid_id', __( 'Invalid post ID.', 'wp-job-openings' ), array( 'status' => 404 ) );
+		}
+		return $response;
 	}
 
 	public function job_updated_messages( $messages ) {

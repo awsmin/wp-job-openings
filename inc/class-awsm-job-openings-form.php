@@ -434,7 +434,8 @@ class AWSM_Job_Openings_Form {
 			$job_id               = intval( $_POST['awsm_job_id'] );
 			$job_status           = get_post_status( $job_id );
 			$applicant_name       = sanitize_text_field( wp_unslash( $_POST['awsm_applicant_name'] ) );
-			$applicant_email      = sanitize_email( wp_unslash( $_POST['awsm_applicant_email'] ) );
+			$typed_email          = isset( $_POST['awsm_applicant_email'] ) && is_string( $_POST['awsm_applicant_email'] ) ? trim( wp_unslash( $_POST['awsm_applicant_email'] ) ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitized below; kept to refuse an address sanitizing would change.
+			$applicant_email      = sanitize_email( $typed_email );
 			$applicant_phone      = sanitize_text_field( wp_unslash( $_POST['awsm_applicant_phone'] ) );
 			$applicant_letter     = awsm_jobs_sanitize_textarea( wp_unslash( $_POST['awsm_applicant_letter'] ) );
 			$attachment           = isset( $_FILES['awsm_file'] ) ? $_FILES['awsm_file'] : '';
@@ -473,9 +474,9 @@ class AWSM_Job_Openings_Form {
 			if ( empty( $applicant_name ) ) {
 				$awsm_response['error'][] = esc_html__( 'Name is required.', 'wp-job-openings' );
 			}
-			if ( empty( $applicant_email ) ) {
+			if ( $typed_email === '' ) {
 				$awsm_response['error'][] = esc_html__( 'Email is required.', 'wp-job-openings' );
-			} elseif ( ! filter_var( $applicant_email, FILTER_VALIDATE_EMAIL ) ) {
+			} elseif ( $applicant_email !== $typed_email || ! filter_var( $applicant_email, FILTER_VALIDATE_EMAIL ) ) {
 					$awsm_response['error'][] = esc_html__( 'Invalid email format.', 'wp-job-openings' );
 			}
 			if ( empty( $applicant_phone ) ) {
@@ -1010,6 +1011,16 @@ class AWSM_Job_Openings_Form {
 					$is_mail_send = wp_mail( $to, $subject, $mail_content, array_values( $headers ), $attachments );
 					remove_filter( 'wp_mail_content_type', 'awsm_jobs_mail_content_type' );
 
+					// Delete the temporary attachment copies whether or not the mail was sent: their
+					// names can be guessed, and nothing else deletes them.
+					if ( $type === 'admin' && ! empty( $admin_attachments ) ) {
+						foreach ( $admin_attachments as $admin_attachment ) {
+							if ( isset( $admin_attachment['temp'] ) && $admin_attachment['temp'] === true && file_exists( $admin_attachment['file'] ) ) {
+								unlink( $admin_attachment['file'] );
+							}
+						}
+					}
+
 					if ( $is_mail_send ) {
 						if ( $type === 'applicant' ) {
 							// Save the applicant notification details.
@@ -1024,14 +1035,6 @@ class AWSM_Job_Openings_Form {
 								),
 							);
 							update_post_meta( $applicant_details['application_id'], 'awsm_application_mails', $mails_data );
-						} elseif ( $type === 'admin' ) {
-							if ( ! empty( $admin_attachments ) ) {
-								foreach ( $admin_attachments as $admin_attachment ) {
-									if ( isset( $admin_attachment['temp'] ) && $admin_attachment['temp'] === true ) {
-										unlink( $admin_attachment['file'] );
-									}
-								}
-							}
 						}
 
 						/**

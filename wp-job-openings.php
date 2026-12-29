@@ -5,7 +5,7 @@
  * Description: HireZoot (formerly WP Job Openings) makes hiring simple. Add job listings, publish a clean careers page, and manage applications without leaving WordPress.
  * Author: AWSM Innovations
  * Author URI: https://awsm.in/
- * Version: 4.3.3
+ * Version: 4.3.4
  * Requires at least: 6.0
  * Requires PHP: 5.6
  * License: GPLv2
@@ -37,7 +37,7 @@ if ( ! defined( 'AWSM_JOBS_PLUGIN_URL' ) ) {
 	define( 'AWSM_JOBS_PLUGIN_URL', untrailingslashit( plugin_dir_url( __FILE__ ) ) );
 }
 if ( ! defined( 'AWSM_JOBS_PLUGIN_VERSION' ) ) {
-	define( 'AWSM_JOBS_PLUGIN_VERSION', '4.3.3' );
+	define( 'AWSM_JOBS_PLUGIN_VERSION', '4.3.4' );
 }
 if ( ! defined( 'AWSM_JOBS_UPLOAD_DIR_NAME' ) ) {
 	define( 'AWSM_JOBS_UPLOAD_DIR_NAME', 'awsm-job-openings' );
@@ -814,6 +814,12 @@ class AWSM_Job_Openings {
 				),
 			);
 		}
+		// On screen, a user who can't manage others' applications sees only those to their own jobs.
+		// The email digest (WP-Cron) goes to HR and always covers every job.
+		if ( is_user_logged_in() && ! wp_doing_cron() && ! current_user_can( 'edit_others_applications' ) ) {
+			$job_ids                 = AWSM_Job_Openings_Core::get_owned_job_ids( get_current_user_id() );
+			$args['post_parent__in'] = ! empty( $job_ids ) ? $job_ids : array( 0 );
+		}
 		$applications = self::get_all_applications( $fields, $args );
 		return $applications;
 	}
@@ -1103,7 +1109,9 @@ class AWSM_Job_Openings {
 
 		$args = array(
 			'post_type'      => 'awsm_job_openings',
-			'post_status'    => array( 'publish', 'private' ),
+			// Only published jobs: 'expired' is public, so expiring a private job
+			// would make it readable by everyone.
+			'post_status'    => 'publish',
 			'posts_per_page' => -1,
 			'meta_query'     => array(
 				array(
@@ -1132,7 +1140,10 @@ class AWSM_Job_Openings {
 			$query->the_post();
 			// still doing some usual checking even if meta query is used!
 			$expiry_on_list = get_post_meta( get_the_ID(), 'awsm_set_exp_list', true );
-			if ( $expiry_on_list === 'set_listing' ) {
+			// The query arguments can be filtered: never expire a job that isn't already public.
+			$status_object = get_post_status_object( get_post_status() );
+			$is_public     = $status_object && $status_object->public;
+			if ( $expiry_on_list === 'set_listing' && $is_public ) {
 				$jobs                = array();
 				$jobs['ID']          = get_the_ID();
 				$jobs['post_status'] = 'expired';
@@ -1879,6 +1890,10 @@ class AWSM_Job_Openings {
 			}
 		}
 
+		// The specifications and their terms are for the Job Listings block's settings: queried only
+		// where a block editor (post, site, widgets, customizer) or a job screen can use them.
+		$needs_specs = $is_job_page || is_customize_preview() || ( ! empty( $screen ) && method_exists( $screen, 'is_block_editor' ) && $screen->is_block_editor() );
+
 		wp_localize_script(
 			'awsm-job-admin',
 			'awsmJobsAdmin',
@@ -1913,8 +1928,8 @@ class AWSM_Job_Openings {
 				'jobs_timezone_offset'      => self::get_jobs_timezone_offset(),
 				'specs_settings_url'        => admin_url( 'edit.php?post_type=awsm_job_openings&page=awsm-jobs-settings&tab=specifications&subtab=awsm-manage_spec-specifications-nav-subtab' ),
 				'filter_items_order'        => sanitize_text_field( get_option( 'awsm_jobs_filter_items_order', 'custom' ) ),
-				'awsm_filters'              => self::get_filter_specifications(),
-				'awsm_filters_block'        => AWSM_Job_Openings_Block::get_block_filter_specifications(),
+				'awsm_filters'              => $needs_specs ? self::get_filter_specifications() : array(),
+				'awsm_filters_block'        => $needs_specs ? AWSM_Job_Openings_Block::get_block_filter_specifications() : array(),
 				'awsm_featured_image_block' => AWSM_Job_Openings_Block::get_block_featured_image_size(),
 				'awsm_default_spec_keys'    => self::get_default_spec_keys(),
 			)
@@ -2788,7 +2803,7 @@ class AWSM_Job_Openings {
 			$attrs['search'] = sanitize_text_field( $_GET['jq'] );
 		}
 
-		if ( isset( $_GET['sort'] ) ) {
+		if ( isset( $_GET['sort'] ) && is_string( $_GET['sort'] ) ) {
 			$attrs['sort'] = $_GET['sort'];
 		}
 

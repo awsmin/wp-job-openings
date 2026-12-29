@@ -181,7 +181,8 @@ class AWSM_Job_Openings_Block {
 		if ( ! empty( $filters ) ) {
 			foreach ( $filters as $filter ) {
 				$current_filter_key = str_replace( '-', '__', $filter ) . '_spec';
-				if ( isset( $_GET[ $current_filter_key ] ) ) {
+				// Only text is a filter value: an array in the URL is ignored.
+				if ( isset( $_GET[ $current_filter_key ] ) && is_string( $_GET[ $current_filter_key ] ) ) {
 					$query_args[ $filter ] = sanitize_title( $_GET[ $current_filter_key ] );
 				}
 			}

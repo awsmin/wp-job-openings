@@ -31,7 +31,8 @@ class AWSM_Job_Openings_Filters {
 		if ( ! empty( $filters ) ) {
 			foreach ( $filters as $filter ) {
 				$current_filter_key = str_replace( '-', '__', $filter ) . self::$filter_suffix;
-				if ( isset( $_GET[ $current_filter_key ] ) ) {
+				// Only text is a filter value: an array in the URL is ignored.
+				if ( isset( $_GET[ $current_filter_key ] ) && is_string( $_GET[ $current_filter_key ] ) ) {
 					$query_args[ $filter ] = sanitize_title( $_GET[ $current_filter_key ] );
 				}
 			}
@@ -68,7 +69,7 @@ class AWSM_Job_Openings_Filters {
 		$uid = isset( $shortcode_atts['uid'] ) ? '-' . $shortcode_atts['uid'] : '';
 
 		if ( $enable_search === 'enable' ) {
-			$search_query = isset( $_GET['jq'] ) ? $_GET['jq'] : '';
+			$search_query = isset( $_GET['jq'] ) && is_string( $_GET['jq'] ) ? $_GET['jq'] : '';
 			/**
 			 * Filters the search field placeholder text.
 			 *

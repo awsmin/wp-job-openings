@@ -9,12 +9,17 @@ class AWSM_Job_Openings_Info {
 
 	protected $cpath = null;
 
+	/** Unread applications the current user can see, counted once for the menu and the nav header. */
+	private $unviewed_count = null;
+
 	public function __construct() {
 		$this->cpath = untrailingslashit( plugin_dir_path( __FILE__ ) );
 		add_action( 'admin_init', array( $this, 'redirect_to_setup' ) );
 		add_action( 'admin_head', array( $this, 'remove_menu' ) );
 		add_action( 'in_admin_header', array( $this, 'nav_header' ) );
 		add_action( 'admin_menu', array( $this, 'custom_admin_menu' ) );
+		// Late, so the post type's own menu items are there.
+		add_action( 'admin_menu', array( $this, 'applications_menu_count' ), 999 );
 		add_action( 'admin_footer', array( $this, 'admin_add_js' ) );
 		add_action( 'admin_footer-edit.php', array( $this, 'empty_posts' ) );
 		add_action( 'wp_ajax_awsm_jobs_setup', array( $this, 'handle_setup' ) );
@@ -122,6 +127,43 @@ class AWSM_Job_Openings_Info {
 				'edit_others_applications',
 				esc_url( 'https://awsm.in/get/wpjo-pro/' ),
 			);
+		}
+	}
+
+	/**
+	 * Unread applications to show the current user (0 for hiring panelists, who see no count).
+	 *
+	 * @return int
+	 */
+	private function get_unviewed_count() {
+		if ( is_null( $this->unviewed_count ) ) {
+			$this->unviewed_count = current_user_can( 'hiring_panelist' ) ? 0 : (int) AWSM_Job_Openings_Core::get_unviewed_applications_count();
+		}
+		return $this->unviewed_count;
+	}
+
+	/**
+	 * Add the unread count to the Applications menu item.
+	 */
+	public function applications_menu_count() {
+		global $submenu;
+		$parent = 'edit.php?post_type=awsm_job_openings';
+		if ( empty( $submenu[ $parent ] ) || ! current_user_can( 'edit_applications' ) ) {
+			return;
+		}
+		foreach ( $submenu[ $parent ] as $index => $item ) {
+			if ( isset( $item[2] ) && $item[2] === 'edit.php?post_type=awsm_job_application' ) {
+				$count = $this->get_unviewed_count();
+				if ( $count > 0 ) {
+					// phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
+					$submenu[ $parent ][ $index ][0] = sprintf(
+						/* translators: Number of applications */
+						__( 'Applications %s', 'wp-job-openings' ),
+						'<span class="update-plugins">' . $count . '</span>'
+					);
+				}
+				break;
+			}
 		}
 	}
 
@@ -280,14 +322,15 @@ class AWSM_Job_Openings_Info {
 	}
 
 	public function nav_header() {
-		$nav_page           = self::get_admin_nav_page();
-		$applications_count = AWSM_Job_Openings_Core::get_unviewed_applications_count();
-		$label              = __( 'Applications', 'wp-job-openings' );
-		if ( $applications_count > 0 && ! current_user_can( 'hiring_panelist' ) ) {
-			$label .= sprintf( ' <span class="awsm-application-unviewed-count">%d</span>', $applications_count );
-		}
+		$nav_page = self::get_admin_nav_page();
 
 		if ( ! empty( $nav_page ) ) :
+			$applications_count = $this->get_unviewed_count();
+			$label              = __( 'Applications', 'wp-job-openings' );
+			if ( $applications_count > 0 ) {
+				$label .= sprintf( ' <span class="awsm-application-unviewed-count">%d</span>', $applications_count );
+			}
+
 			$nav_items = array(
 				array(
 					'visible' => current_user_can( 'edit_jobs' ),

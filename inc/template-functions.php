@@ -53,7 +53,7 @@ if ( ! function_exists( 'awsm_jobs_query' ) ) {
 		if ( ! empty( $filters ) ) {
 			foreach ( $filters as $filter ) {
 				$current_filter_key = str_replace( '-', '__', $filter ) . $filter_suffix;
-				if ( isset( $_GET[ $current_filter_key ] ) && ! empty( $_GET[ $current_filter_key ] ) ) {
+				if ( ! empty( $_GET[ $current_filter_key ] ) && is_string( $_GET[ $current_filter_key ] ) ) {
 					$term_slugs = explode( ',', sanitize_text_field( $_GET[ $current_filter_key ] ) );
 				} else {
 					$saved_terms = get_option( 'awsm_jobs_default_' . $filter, '' ); // Modify key accordingly
@@ -304,7 +304,7 @@ if ( ! function_exists( 'awsm_no_jobs_msg' ) ) {
 
 		if ( ! empty( $_GET ) ) {
 			foreach ( $_GET as $key => $value ) {
-				if ( substr( $key, -strlen( $filter_suffix ) ) === $filter_suffix && $value !== '' ) {
+				if ( substr( $key, -strlen( $filter_suffix ) ) === $filter_suffix && is_string( $value ) && $value !== '' ) {
 					$job_spec[ $key ] = sanitize_text_field( $value );
 				}
 			}

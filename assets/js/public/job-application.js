@@ -87,7 +87,11 @@ jQuery(document).ready(function($) {
 					$form.trigger('awsmjobs_application_failed', [ response ]);
 				} else if (Array.isArray(response.success) && response.success.length > 0) {
 					$form[0].reset();
-					$form.find('select.awsm-job-form-field').selectric('refresh');
+					// Only refresh dropdowns that are already Selectric ones: calling it on a native select
+					// (e.g. a Salary group's Payout frequency) would build an unstyled Selectric there.
+					$form.find('select.awsm-job-form-field').filter(function() {
+						return !! $(this).data('selectric');
+					}).selectric('refresh');
 					className = successClass;
 					msgArray = response.success;
 					$form.trigger('awsmjobs_application_submitted', [ response ]);

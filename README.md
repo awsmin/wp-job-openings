@@ -231,6 +231,13 @@ Yes. You can view, filter, and manage applications from your dashboard.
 
 ## Changelog
 
+**V 4.3.4 – 2026-12-21**
+* Security: Application files (resumes) can no longer be read by visitors through the REST API media endpoint, including resumes left over from applications deleted before 4.2.2. Users who can manage applications still have access, and other media is unaffected.
+* Fixed: The Resume Preview box showed a loading spinner that never stopped for files that can't be previewed, such as JPG and PNG. The spinner now shows only while a PDF or Office file preview is loading.
+* Fixed: The Form Style setting showed "Plugin Based" as selected on sites where it had never been saved, while the application form used the theme style. The setting now matches the front end. New installations use "Plugin Based" by default.
+* Fixed: The Job Listings block with sidebar filters now follows the Form Style setting instead of always using the plugin style.
+* Minor bug fixes and code improvements.
+
 **V 4.3.3 – 2026-12-16**
 * Security: Fixed a shortcode injection issue in the job listing block search, where a crafted search query could execute registered shortcodes.
 * Minor bug fixes and code improvements.
