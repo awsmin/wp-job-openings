@@ -7,7 +7,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Language-Team: AWSM innovations <hello@awsm.in>\n"
-"POT-Creation-Date: 2026-12-23 07:31+0000\n"
+"POT-Creation-Date: 2026-12-29 09:20+0000\n"
 "X-Poedit-Basepath: ..\n"
 "X-Poedit-KeywordsList: __;_e;_ex:1,2c;_n:1,2;_n_noop:1,2;_nx:1,2,4c;_nx_noop:1,2,3c;_x:1,2c;esc_attr__;esc_attr_e;esc_attr_x:1,2c;esc_html__;esc_html_e;esc_html_x:1,2c\n"
 "X-Poedit-SearchPath-0: .\n"
@@ -37,7 +37,7 @@ msgstr ""
 msgid "Please update the %s plugin to version 1.1.9 or higher to ensure full compatibility."
 msgstr ""
 
-#: wp-job-openings.php:245, wp-job-openings.php:3284
+#: wp-job-openings.php:245, wp-job-openings.php:3295
 msgid "Update Now"
 msgstr ""
 
@@ -65,7 +65,7 @@ msgstr ""
 msgid "Job ID"
 msgstr ""
 
-#: wp-job-openings.php:762, wp-job-openings.php:1875, wp-job-openings.php:2632, admin/class-awsm-job-openings-info.php:329, inc/class-awsm-job-openings-core.php:232, inc/class-awsm-job-openings-core.php:234, inc/class-awsm-job-openings-core.php:235, inc/class-awsm-job-openings-core.php:241, admin/templates/meta/job-status.php:131, admin/templates/overview/widgets/job-listings.php:27
+#: wp-job-openings.php:762, wp-job-openings.php:1886, wp-job-openings.php:2643, admin/class-awsm-job-openings-info.php:329, inc/class-awsm-job-openings-core.php:237, inc/class-awsm-job-openings-core.php:239, inc/class-awsm-job-openings-core.php:240, inc/class-awsm-job-openings-core.php:246, admin/templates/meta/job-status.php:131, admin/templates/overview/widgets/job-listings.php:27
 msgid "Applications"
 msgstr ""
 
@@ -82,276 +82,276 @@ msgid "Conversion"
 msgstr ""
 
 #. translators: 1: Job expiry date, 2: Job expiry time.
-#: wp-job-openings.php:930
+#: wp-job-openings.php:936
 msgid "%1$s at %2$s"
 msgstr ""
 
-#: wp-job-openings.php:965, admin/templates/overview/widgets/recent-applications.php:24
+#: wp-job-openings.php:971, admin/templates/overview/widgets/recent-applications.php:24
 msgid "Applicant"
 msgstr ""
 
-#: wp-job-openings.php:966, admin/templates/overview/widgets/job-listings.php:23
+#: wp-job-openings.php:972, admin/templates/overview/widgets/job-listings.php:23
 msgid "ID"
 msgstr ""
 
-#: wp-job-openings.php:967, inc/class-awsm-job-openings-core.php:166, inc/templates/mail/email-digest.php:74
+#: wp-job-openings.php:973, inc/class-awsm-job-openings-core.php:171, inc/templates/mail/email-digest.php:74
 msgid "Job"
 msgstr ""
 
-#: wp-job-openings.php:968, inc/templates/mail/email-digest.php:75
+#: wp-job-openings.php:974, inc/templates/mail/email-digest.php:75
 msgid "Applied on"
 msgstr ""
 
-#: wp-job-openings.php:996
+#: wp-job-openings.php:1002
 msgid "View Job: "
 msgstr ""
 
-#: wp-job-openings.php:1004, admin/templates/meta/job-status.php:76, admin/templates/overview/main.php:256, admin/templates/overview/widgets/recent-applications.php:34
+#: wp-job-openings.php:1010, admin/templates/meta/job-status.php:76, admin/templates/overview/main.php:256, admin/templates/overview/widgets/recent-applications.php:34
 msgid "ago"
 msgstr ""
 
-#: wp-job-openings.php:1014, wp-job-openings.php:1034, wp-job-openings.php:1512, wp-job-openings.php:3269, admin/templates/meta/job-status.php:54
+#: wp-job-openings.php:1020, wp-job-openings.php:1040, wp-job-openings.php:1523, wp-job-openings.php:3280, admin/templates/meta/job-status.php:54
 msgid "Expired"
 msgstr ""
 
 #. translators: %s: posts count with expired status
-#: wp-job-openings.php:1021
+#: wp-job-openings.php:1027
 msgid "Expired <span class=\"count\">(%s)</span>"
 msgid_plural "Expired <span class=\"count\">(%s)</span>"
 msgstr[0] ""
 msgstr[1] ""
 
-#: wp-job-openings.php:1250, wp-job-openings.php:1907
+#: wp-job-openings.php:1261, wp-job-openings.php:1918
 msgid "Please enter a valid expiry date and time."
 msgstr ""
 
-#: wp-job-openings.php:1248, wp-job-openings.php:1905
+#: wp-job-openings.php:1259, wp-job-openings.php:1916
 msgid "Please enter the expiry date and time."
 msgstr ""
 
-#: wp-job-openings.php:1336
+#: wp-job-openings.php:1347
 msgid "Email Digest - HireZoot"
 msgstr ""
 
-#: wp-job-openings.php:1509
+#: wp-job-openings.php:1520
 msgid "Published"
 msgstr ""
 
-#: wp-job-openings.php:1509
+#: wp-job-openings.php:1520
 msgid "Current Openings"
 msgstr ""
 
-#: wp-job-openings.php:1512
+#: wp-job-openings.php:1523
 msgid "Inactive"
 msgstr ""
 
-#: wp-job-openings.php:1536, inc/class-awsm-job-openings-elementor-widget.php:383
+#: wp-job-openings.php:1547, inc/class-awsm-job-openings-elementor-widget.php:383
 msgid "All Jobs"
 msgstr ""
 
-#: wp-job-openings.php:1548
+#: wp-job-openings.php:1559
 msgid "Date From"
 msgstr ""
 
-#: wp-job-openings.php:1549
+#: wp-job-openings.php:1560
 msgid "Date To"
 msgstr ""
 
-#: wp-job-openings.php:1555
+#: wp-job-openings.php:1566
 msgid "Clear Filter"
 msgstr ""
 
-#: wp-job-openings.php:1641
+#: wp-job-openings.php:1652
 msgid "JavaScript is required! Please enable it in your browser."
 msgstr ""
 
 #. translators: %1$s: opening html tag, %2$s: closing html tag, %3$s: Jobs count, %4$s: Plugin rating site
-#: wp-job-openings.php:1664
+#: wp-job-openings.php:1675
 msgid "That's awesome! You have just published %3$sth job posting on your website using %1$sHireZoot%2$s. Could you please do us a BIG favor and give it a %1$s5-star%2$s rating on %4$s? Just to help us spread the word and boost our motivation."
 msgstr ""
 
 #. translators: %1$s: opening html tag, %2$s: closing html tag, %3$s: Applications count, %4$s: Plugin rating site
-#: wp-job-openings.php:1667
+#: wp-job-openings.php:1678
 msgid "You have received over %1$s%3$s%2$s job applications through %1$sHireZoot%2$s. That's awesome! May we ask you to give it a %1$s5-Star%2$s rating on %4$s. It will help us spread the word and boost our motivation."
 msgstr ""
 
-#: wp-job-openings.php:1673
+#: wp-job-openings.php:1684
 msgid "Ok, you deserve it"
 msgstr ""
 
-#: wp-job-openings.php:1674
+#: wp-job-openings.php:1685
 msgid "I already did"
 msgstr ""
 
-#: wp-job-openings.php:1675
+#: wp-job-openings.php:1686
 msgid "Maybe later"
 msgstr ""
 
-#: wp-job-openings.php:1744
+#: wp-job-openings.php:1755
 msgid "Invalid request!"
 msgstr ""
 
-#: wp-job-openings.php:1750
+#: wp-job-openings.php:1761
 msgid "Invalid context!"
 msgstr ""
 
-#: wp-job-openings.php:1805
+#: wp-job-openings.php:1816
 msgid "Loading..."
 msgstr ""
 
-#: wp-job-openings.php:1807
+#: wp-job-openings.php:1818
 msgid "Error in submitting your application. Please try again later!"
 msgstr ""
 
-#: wp-job-openings.php:1808
+#: wp-job-openings.php:1819
 msgid "The file you have selected is too large."
 msgstr ""
 
-#: wp-job-openings.php:1894, admin/templates/general.php:20
+#: wp-job-openings.php:1905, admin/templates/general.php:20
 msgid "Select a page"
 msgstr ""
 
-#: wp-job-openings.php:1896, admin/class-awsm-job-openings-settings.php:1382
+#: wp-job-openings.php:1907, admin/class-awsm-job-openings-settings.php:1382
 msgid "Select Image"
 msgstr ""
 
-#: wp-job-openings.php:1897, admin/class-awsm-job-openings-settings.php:1385
+#: wp-job-openings.php:1908, admin/class-awsm-job-openings-settings.php:1385
 msgid "Change Image"
 msgstr ""
 
-#: wp-job-openings.php:1898, admin/class-awsm-job-openings-settings.php:1381
+#: wp-job-openings.php:1909, admin/class-awsm-job-openings-settings.php:1381
 msgid "No Image selected"
 msgstr ""
 
-#: wp-job-openings.php:1899
+#: wp-job-openings.php:1910
 msgid "Select or Upload an Image"
 msgstr ""
 
-#: wp-job-openings.php:1900
+#: wp-job-openings.php:1911
 msgid "Choose"
 msgstr ""
 
-#: wp-job-openings.php:1902
+#: wp-job-openings.php:1913
 msgid "Edit Job Specifications"
 msgstr ""
 
-#: wp-job-openings.php:1904
+#: wp-job-openings.php:1915
 msgid "Please enter the expiry date."
 msgstr ""
 
-#: wp-job-openings.php:1906
+#: wp-job-openings.php:1917
 msgid "Please enter the expiry time."
 msgstr ""
 
-#: wp-job-openings.php:1908
+#: wp-job-openings.php:1919
 msgid "The expiry date and time must be in the future."
 msgstr ""
 
-#: wp-job-openings.php:1911, inc/class-awsm-job-openings-mail-customizer.php:144
+#: wp-job-openings.php:1922, inc/class-awsm-job-openings-mail-customizer.php:144
 msgid "Please enter an email address."
 msgstr ""
 
-#: wp-job-openings.php:1912, inc/class-awsm-job-openings-form.php:88, inc/class-awsm-job-openings-mail-customizer.php:138, inc/class-awsm-job-openings-mail-customizer.php:150
+#: wp-job-openings.php:1923, inc/class-awsm-job-openings-form.php:88, inc/class-awsm-job-openings-mail-customizer.php:138, inc/class-awsm-job-openings-mail-customizer.php:150
 msgid "Please enter a valid email address."
 msgstr ""
 
-#: wp-job-openings.php:1913
+#: wp-job-openings.php:1924
 msgid "Sending..."
 msgstr ""
 
-#: wp-job-openings.php:1914
+#: wp-job-openings.php:1925
 msgid "The test email could not be sent. Please try again."
 msgstr ""
 
-#: wp-job-openings.php:1989
+#: wp-job-openings.php:2000
 msgid "Tag Input"
 msgstr ""
 
-#: wp-job-openings.php:1990
+#: wp-job-openings.php:2001
 msgid "Single Select"
 msgstr ""
 
-#: wp-job-openings.php:1991
+#: wp-job-openings.php:2002
 msgid "Multi Select"
 msgstr ""
 
 #. translators: %1$s: application id, %2$s: job title
-#: wp-job-openings.php:2179
+#: wp-job-openings.php:2190
 msgid "Application #%1$s for %2$s"
 msgstr ""
 
 #. translators: %s: application submission time
-#: wp-job-openings.php:2188
+#: wp-job-openings.php:2199
 msgid "Submitted on %s"
 msgstr ""
 
-#: wp-job-openings.php:2192
+#: wp-job-openings.php:2203
 msgid "from IP "
 msgstr ""
 
-#: wp-job-openings.php:2840
+#: wp-job-openings.php:2851
 msgid "Closing on"
 msgstr ""
 
-#: wp-job-openings.php:2843
+#: wp-job-openings.php:2854
 msgid "Expired on"
 msgstr ""
 
-#: wp-job-openings.php:2848
+#: wp-job-openings.php:2859
 msgid "M j, Y"
 msgstr ""
 
-#: wp-job-openings.php:2991
+#: wp-job-openings.php:3002
 msgid "Full Time"
 msgstr ""
 
-#: wp-job-openings.php:2992
+#: wp-job-openings.php:3003
 msgid "Part Time"
 msgstr ""
 
-#: wp-job-openings.php:2993
+#: wp-job-openings.php:3004
 msgid "Freelance"
 msgstr ""
 
-#: wp-job-openings.php:2994
+#: wp-job-openings.php:3005
 msgid "Temporary"
 msgstr ""
 
-#: wp-job-openings.php:2995
+#: wp-job-openings.php:3006
 msgid "Intern"
 msgstr ""
 
-#: wp-job-openings.php:2996
+#: wp-job-openings.php:3007
 msgid "Volunteer"
 msgstr ""
 
-#: wp-job-openings.php:2997
+#: wp-job-openings.php:3008
 msgid "Per Diem"
 msgstr ""
 
-#: wp-job-openings.php:2998
+#: wp-job-openings.php:3009
 msgid "Other"
 msgstr ""
 
-#: wp-job-openings.php:3289
+#: wp-job-openings.php:3300
 msgid "HireZoot Pro - Update Required"
 msgstr ""
 
-#: wp-job-openings.php:3290
+#: wp-job-openings.php:3301
 msgid "Please update HireZoot Pro Pack to the latest versions to get new features and improvements."
 msgstr ""
 
-#: wp-job-openings.php:3335
+#: wp-job-openings.php:3346
 msgid "\"Docs Viewer Add-On for HireZoot\" is no longer required. Resume preview is now built into HireZoot. You can safely delete this add-on."
 msgstr ""
 
 #. translators: %s: add-on plugin name
-#: wp-job-openings.php:3360
+#: wp-job-openings.php:3371
 msgid "\"%s\" has been automatically deactivated. Its functionality is now built into HireZoot. You can safely delete it."
 msgstr ""
 
 #. translators: %s: add-on plugin name
-#: wp-job-openings.php:3382
+#: wp-job-openings.php:3393
 msgid "You can delete \"%s\" — its functionality is now included in HireZoot."
 msgstr ""
 
@@ -473,7 +473,7 @@ msgstr ""
 msgid "Upgrade to HireZoot Pro"
 msgstr ""
 
-#: admin/class-awsm-job-openings-meta.php:120, inc/class-awsm-job-openings-block.php:194
+#: admin/class-awsm-job-openings-meta.php:120, inc/class-awsm-job-openings-block.php:195
 msgid "Security check failed."
 msgstr ""
 
@@ -688,7 +688,7 @@ msgstr ""
 msgid "Admin Filters"
 msgstr ""
 
-#: admin/class-awsm-job-openings-settings.php:130, admin/class-awsm-job-openings-settings.php:177, admin/class-awsm-job-openings-settings.php:2510, admin/class-awsm-job-openings-settings.php:2693, admin/class-awsm-job-openings-settings.php:2799, inc/class-awsm-job-openings-form.php:1661
+#: admin/class-awsm-job-openings-settings.php:130, admin/class-awsm-job-openings-settings.php:177, admin/class-awsm-job-openings-settings.php:2510, admin/class-awsm-job-openings-settings.php:2693, admin/class-awsm-job-openings-settings.php:2799, inc/class-awsm-job-openings-form.php:1664
 msgid "CAPTCHA"
 msgstr ""
 
@@ -919,7 +919,7 @@ msgstr ""
 msgid "%s verification failed. Please try again."
 msgstr ""
 
-#: admin/class-awsm-job-openings-settings.php:1845, admin/class-awsm-job-openings-settings.php:2003, admin/class-awsm-job-openings-settings.php:2348, inc/class-awsm-job-openings-form.php:1737
+#: admin/class-awsm-job-openings-settings.php:1845, admin/class-awsm-job-openings-settings.php:2003, admin/class-awsm-job-openings-settings.php:2348, inc/class-awsm-job-openings-form.php:1740
 msgid "CAPTCHA verification failed. Please try again."
 msgstr ""
 
@@ -1076,238 +1076,238 @@ msgstr ""
 msgid "No job listings found."
 msgstr ""
 
-#: inc/class-awsm-job-openings-block.php:354, inc/class-awsm-job-openings-filters.php:374
+#: inc/class-awsm-job-openings-block.php:355, inc/class-awsm-job-openings-filters.php:375
 msgid "Sorry! No more jobs to show."
 msgstr ""
 
-#: inc/class-awsm-job-openings-block.php:352, inc/class-awsm-job-openings-filters.php:372, inc/template-functions.php:317, inc/templates/block-files/block-job-openings-view.php:280
+#: inc/class-awsm-job-openings-block.php:353, inc/class-awsm-job-openings-filters.php:373, inc/template-functions.php:317, inc/templates/block-files/block-job-openings-view.php:280
 msgid "Sorry! No jobs to show."
 msgstr ""
 
-#: inc/class-awsm-job-openings-block.php:747
+#: inc/class-awsm-job-openings-block.php:748
 msgctxt "job filter"
 msgid "Search Jobs"
 msgstr ""
 
-#: inc/class-awsm-job-openings-block.php:884, inc/class-awsm-job-openings-block.php:1125, inc/class-awsm-job-openings-filters.php:223
+#: inc/class-awsm-job-openings-block.php:885, inc/class-awsm-job-openings-block.php:1126, inc/class-awsm-job-openings-filters.php:224
 msgctxt "job filter"
 msgid "All"
 msgstr ""
 
-#: inc/class-awsm-job-openings-block.php:947, inc/class-awsm-job-openings-block.php:1216, inc/class-awsm-job-openings-filters.php:267
+#: inc/class-awsm-job-openings-block.php:948, inc/class-awsm-job-openings-block.php:1217, inc/class-awsm-job-openings-filters.php:268
 msgctxt "job filter"
 msgid "Filter by"
 msgstr ""
 
-#: inc/class-awsm-job-openings-block.php:1021, inc/class-awsm-job-openings-core.php:171, inc/class-awsm-job-openings-elementor-widget.php:179
+#: inc/class-awsm-job-openings-block.php:1022, inc/class-awsm-job-openings-core.php:176, inc/class-awsm-job-openings-elementor-widget.php:179
 msgid "Search Jobs"
 msgstr ""
 
-#: inc/class-awsm-job-openings-core.php:165, inc/class-awsm-job-openings-core.php:175
+#: inc/class-awsm-job-openings-core.php:170, inc/class-awsm-job-openings-core.php:180
 msgid "Job Openings"
 msgstr ""
 
-#: inc/class-awsm-job-openings-core.php:167
+#: inc/class-awsm-job-openings-core.php:172
 msgid "New Opening"
 msgstr ""
 
-#: inc/class-awsm-job-openings-core.php:168
+#: inc/class-awsm-job-openings-core.php:173
 msgid "Add New Job"
 msgstr ""
 
-#: inc/class-awsm-job-openings-core.php:169
+#: inc/class-awsm-job-openings-core.php:174
 msgid "Edit Job"
 msgstr ""
 
-#: inc/class-awsm-job-openings-core.php:170
+#: inc/class-awsm-job-openings-core.php:175
 msgid "New job"
 msgstr ""
 
-#: inc/class-awsm-job-openings-core.php:172
+#: inc/class-awsm-job-openings-core.php:177
 msgid "No Jobs found"
 msgstr ""
 
-#: inc/class-awsm-job-openings-core.php:173
+#: inc/class-awsm-job-openings-core.php:178
 msgid "No Jobs found in Trash"
 msgstr ""
 
-#: inc/class-awsm-job-openings-core.php:174
+#: inc/class-awsm-job-openings-core.php:179
 msgid "Parent Job :"
 msgstr ""
 
-#: inc/class-awsm-job-openings-core.php:176, inc/class-awsm-job-openings-core.php:560
+#: inc/class-awsm-job-openings-core.php:181, inc/class-awsm-job-openings-core.php:667
 msgid "View Job listing"
 msgstr ""
 
-#: inc/class-awsm-job-openings-core.php:177
+#: inc/class-awsm-job-openings-core.php:182
 msgid "View Job listings"
 msgstr ""
 
-#: inc/class-awsm-job-openings-core.php:178, inc/class-awsm-job-openings-core.php:573
+#: inc/class-awsm-job-openings-core.php:183, inc/class-awsm-job-openings-core.php:680
 msgid "Job listing published."
 msgstr ""
 
-#: inc/class-awsm-job-openings-core.php:179
+#: inc/class-awsm-job-openings-core.php:184
 msgid "Job listing published privately."
 msgstr ""
 
-#: inc/class-awsm-job-openings-core.php:180
+#: inc/class-awsm-job-openings-core.php:185
 msgid "Job listing reverted to draft."
 msgstr ""
 
-#: inc/class-awsm-job-openings-core.php:181
+#: inc/class-awsm-job-openings-core.php:186
 msgid "Job listing scheduled."
 msgstr ""
 
-#: inc/class-awsm-job-openings-core.php:182, inc/class-awsm-job-openings-core.php:567, inc/class-awsm-job-openings-core.php:570
+#: inc/class-awsm-job-openings-core.php:187, inc/class-awsm-job-openings-core.php:674, inc/class-awsm-job-openings-core.php:677
 msgid "Job listing updated."
 msgstr ""
 
-#: inc/class-awsm-job-openings-core.php:233
+#: inc/class-awsm-job-openings-core.php:238
 msgid "Application"
 msgstr ""
 
-#: inc/class-awsm-job-openings-core.php:236
+#: inc/class-awsm-job-openings-core.php:241
 msgid "Search Applications"
 msgstr ""
 
-#: inc/class-awsm-job-openings-core.php:237
+#: inc/class-awsm-job-openings-core.php:242
 msgid "No Applications found"
 msgstr ""
 
-#: inc/class-awsm-job-openings-core.php:238
+#: inc/class-awsm-job-openings-core.php:243
 msgid "No Applications found in Trash"
 msgstr ""
 
-#: inc/class-awsm-job-openings-core.php:377
+#: inc/class-awsm-job-openings-core.php:468
 msgid "HR"
 msgstr ""
 
-#: inc/class-awsm-job-openings-core.php:533
+#: inc/class-awsm-job-openings-core.php:640
 msgid "Invalid post ID."
 msgstr ""
 
-#: inc/class-awsm-job-openings-core.php:548, inc/class-awsm-job-openings-core.php:554
+#: inc/class-awsm-job-openings-core.php:655, inc/class-awsm-job-openings-core.php:661
 msgid "Preview Job listing"
 msgstr ""
 
 #. translators: %s: date and time of the revision
-#: inc/class-awsm-job-openings-core.php:572
+#: inc/class-awsm-job-openings-core.php:679
 msgid "Job listing restored to revision from %s."
 msgstr ""
 
-#: inc/class-awsm-job-openings-core.php:574
+#: inc/class-awsm-job-openings-core.php:681
 msgid "Job listing saved."
 msgstr ""
 
-#: inc/class-awsm-job-openings-core.php:575
+#: inc/class-awsm-job-openings-core.php:682
 msgid "Job listing submitted."
 msgstr ""
 
 #. translators: %s: scheduled date
-#: inc/class-awsm-job-openings-core.php:577
+#: inc/class-awsm-job-openings-core.php:684
 msgid "Job listing scheduled for: %s."
 msgstr ""
 
-#: inc/class-awsm-job-openings-core.php:578
+#: inc/class-awsm-job-openings-core.php:685
 msgid "Job listing draft updated."
 msgstr ""
 
-#: inc/class-awsm-job-openings-core.php:583, inc/class-awsm-job-openings-core.php:586
+#: inc/class-awsm-job-openings-core.php:690, inc/class-awsm-job-openings-core.php:693
 msgid "Application updated."
 msgstr ""
 
 #. translators: %s: date and time of the revision
-#: inc/class-awsm-job-openings-core.php:588
+#: inc/class-awsm-job-openings-core.php:695
 msgid "Application restored to revision from %s."
 msgstr ""
 
-#: inc/class-awsm-job-openings-core.php:589
+#: inc/class-awsm-job-openings-core.php:696
 msgid "Application published."
 msgstr ""
 
-#: inc/class-awsm-job-openings-core.php:590
+#: inc/class-awsm-job-openings-core.php:697
 msgid "Application saved."
 msgstr ""
 
-#: inc/class-awsm-job-openings-core.php:591
+#: inc/class-awsm-job-openings-core.php:698
 msgid "Application submitted."
 msgstr ""
 
 #. translators: %s: scheduled date
-#: inc/class-awsm-job-openings-core.php:593
+#: inc/class-awsm-job-openings-core.php:700
 msgid "Application scheduled for: %s."
 msgstr ""
 
-#: inc/class-awsm-job-openings-core.php:594
+#: inc/class-awsm-job-openings-core.php:701
 msgid "Application draft updated."
 msgstr ""
 
 #. translators: %s: job count
-#: inc/class-awsm-job-openings-core.php:602
+#: inc/class-awsm-job-openings-core.php:709
 msgid "%s job listing updated."
 msgid_plural "%s job listings updated."
 msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: job count
-#: inc/class-awsm-job-openings-core.php:604
+#: inc/class-awsm-job-openings-core.php:711
 msgid "%s job listing not updated, somebody is editing it."
 msgid_plural "%s job listings not updated, somebody is editing them."
 msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: job count
-#: inc/class-awsm-job-openings-core.php:606
+#: inc/class-awsm-job-openings-core.php:713
 msgid "%s job listing permanently deleted."
 msgid_plural "%s job listings permanently deleted."
 msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: job count
-#: inc/class-awsm-job-openings-core.php:608
+#: inc/class-awsm-job-openings-core.php:715
 msgid "%s job listing moved to the Trash."
 msgid_plural "%s job listings moved to the Trash."
 msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: job count
-#: inc/class-awsm-job-openings-core.php:610
+#: inc/class-awsm-job-openings-core.php:717
 msgid "%s job listing restored from the Trash."
 msgid_plural "%s job listings restored from the Trash."
 msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: job application count
-#: inc/class-awsm-job-openings-core.php:615
+#: inc/class-awsm-job-openings-core.php:722
 msgid "%s application updated."
 msgid_plural "%s applications updated."
 msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: job application count
-#: inc/class-awsm-job-openings-core.php:617
+#: inc/class-awsm-job-openings-core.php:724
 msgid "%s application not updated, somebody is editing it."
 msgid_plural "%s applications not updated, somebody is editing them."
 msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: job application count
-#: inc/class-awsm-job-openings-core.php:619
+#: inc/class-awsm-job-openings-core.php:726
 msgid "%s application permanently deleted."
 msgid_plural "%s applications permanently deleted."
 msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: job application count
-#: inc/class-awsm-job-openings-core.php:621
+#: inc/class-awsm-job-openings-core.php:728
 msgid "%s application moved to the Trash."
 msgid_plural "%s applications moved to the Trash."
 msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: job application count
-#: inc/class-awsm-job-openings-core.php:623
+#: inc/class-awsm-job-openings-core.php:730
 msgid "%s application restored from the Trash."
 msgid_plural "%s applications restored from the Trash."
 msgstr[0] ""
@@ -1562,7 +1562,7 @@ msgstr ""
 msgid "Sidebar Width (%)"
 msgstr ""
 
-#: inc/class-awsm-job-openings-filters.php:79
+#: inc/class-awsm-job-openings-filters.php:80
 msgctxt "job filter"
 msgid "Search"
 msgstr ""
@@ -1588,7 +1588,7 @@ msgstr ""
 msgid "Please enter a valid phone number."
 msgstr ""
 
-#: inc/class-awsm-job-openings-form.php:115, inc/class-awsm-job-openings-form.php:2012
+#: inc/class-awsm-job-openings-form.php:115, inc/class-awsm-job-openings-form.php:2015
 msgid "Upload CV/Resume"
 msgstr ""
 
@@ -1604,72 +1604,72 @@ msgstr ""
 msgid "Security check failed. Please refresh the page and try again."
 msgstr ""
 
-#: inc/class-awsm-job-openings-form.php:442, inc/class-awsm-job-openings-third-party.php:93
+#: inc/class-awsm-job-openings-form.php:443, inc/class-awsm-job-openings-third-party.php:93
 msgid "Error in submitting your application. Please refresh the page and retry."
 msgstr ""
 
-#: inc/class-awsm-job-openings-form.php:454
+#: inc/class-awsm-job-openings-form.php:455
 msgid "Please verify that you are not a robot."
 msgstr ""
 
-#: inc/class-awsm-job-openings-form.php:462
+#: inc/class-awsm-job-openings-form.php:463
 msgid "Please agree to our privacy policy."
 msgstr ""
 
-#: inc/class-awsm-job-openings-form.php:468
+#: inc/class-awsm-job-openings-form.php:469
 msgid "Error occurred: Invalid Job."
 msgstr ""
 
-#: inc/class-awsm-job-openings-form.php:471, inc/template-functions.php:326
+#: inc/class-awsm-job-openings-form.php:472, inc/template-functions.php:326
 msgid "Sorry! This job has expired."
 msgstr ""
 
-#: inc/class-awsm-job-openings-form.php:474
+#: inc/class-awsm-job-openings-form.php:475
 msgid "Name is required."
 msgstr ""
 
-#: inc/class-awsm-job-openings-form.php:479
+#: inc/class-awsm-job-openings-form.php:480
 msgid "Invalid email format."
 msgstr ""
 
-#: inc/class-awsm-job-openings-form.php:477
+#: inc/class-awsm-job-openings-form.php:478
 msgid "Email is required."
 msgstr ""
 
-#: inc/class-awsm-job-openings-form.php:484
+#: inc/class-awsm-job-openings-form.php:485
 msgid "Invalid phone number."
 msgstr ""
 
-#: inc/class-awsm-job-openings-form.php:482
+#: inc/class-awsm-job-openings-form.php:483
 msgid "Contact number is required."
 msgstr ""
 
-#: inc/class-awsm-job-openings-form.php:487
+#: inc/class-awsm-job-openings-form.php:488
 msgid "Cover Letter cannot be empty."
 msgstr ""
 
-#: inc/class-awsm-job-openings-form.php:490
+#: inc/class-awsm-job-openings-form.php:491
 msgid "Please select your cv/resume."
 msgstr ""
 
-#: inc/class-awsm-job-openings-form.php:493
+#: inc/class-awsm-job-openings-form.php:494
 msgid "Private job submission is not allowed."
 msgstr ""
 
-#: inc/class-awsm-job-openings-form.php:591
+#: inc/class-awsm-job-openings-form.php:592
 msgid "Your application has been submitted."
 msgstr ""
 
-#: inc/class-awsm-job-openings-form.php:688
+#: inc/class-awsm-job-openings-form.php:689
 msgid "The following errors have occurred:"
 msgstr ""
 
-#: inc/class-awsm-job-openings-form.php:1232, inc/class-awsm-job-openings-form.php:1947
+#: inc/class-awsm-job-openings-form.php:1235, inc/class-awsm-job-openings-form.php:1950
 msgid "reCAPTCHA verification failed. Please try again."
 msgstr ""
 
 #. translators: %s: Captcha provider name (e.g. hCaptcha, Turnstile)
-#: inc/class-awsm-job-openings-form.php:1669
+#: inc/class-awsm-job-openings-form.php:1672
 msgid "JavaScript is disabled. Enable it to use %s."
 msgstr ""
 
