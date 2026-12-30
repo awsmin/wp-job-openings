@@ -246,8 +246,9 @@ class AWSM_Job_Openings_Meta {
 						$value = get_post_meta( $post_id, $meta_key, true );
 					}
 
-					// Skip if the value is empty
-					if ( empty( $value ) ) {
+					// Skip if the value is empty. An answer of 0 is not empty, except for a file, where it means no file.
+					$is_file = isset( $meta_options['type'] ) && $meta_options['type'] === 'file';
+					if ( empty( $value ) && ( $is_file || ! is_numeric( $value ) ) ) {
 						continue;
 					}
 
