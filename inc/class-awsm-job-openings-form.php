@@ -525,8 +525,10 @@ class AWSM_Job_Openings_Form {
 				$movefile = wp_handle_upload( $attachment, $override );
 				remove_filter( 'upload_dir', array( $this, 'upload_dir' ) );
 				if ( $movefile && ! isset( $movefile['error'] ) ) {
+					// The answers are unslashed (as typed) here, and WordPress's save functions unslash
+					// what they are given: each is slashed as it's saved, or its backslashes are lost.
 					$post_base_data   = array(
-						'post_title'     => $applicant_name,
+						'post_title'     => wp_slash( $applicant_name ),
 						'post_content'   => '',
 						'post_status'    => 'publish',
 						'comment_status' => 'closed',
@@ -582,7 +584,7 @@ class AWSM_Job_Openings_Form {
 							}
 
 							foreach ( $applicant_details as $meta_key => $meta_value ) {
-								update_post_meta( $application_id, $meta_key, $meta_value );
+								update_post_meta( $application_id, $meta_key, wp_slash( $meta_value ) );
 							}
 
 							// Now, send notification email
