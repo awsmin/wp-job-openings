@@ -96,18 +96,10 @@ class AWSM_Job_Openings {
 		add_action( 'wp_head', array( $this, 'awsm_wp_head' ) );
 		add_action( 'awsm_check_for_expired_jobs', array( $this, 'check_date_and_change_status' ) );
 		add_action( 'awsm_jobs_email_digest', array( $this, 'send_email_digest' ) );
-		// Not gated behind is_admin(): the block editor's Job Expiry panel saves
-		// awsm_job_expiry via a REST API request, where is_admin() is false, so
-		// the save_post-based recalculation in awsm_job_save_post() never runs.
-		// rest_after_insert fires only after ALL of the request's registered post
-		// meta (including both awsm_set_exp_list and awsm_job_expiry together)
-		// has already been committed, so both values are guaranteed fresh here.
+		
 		add_action( 'rest_after_insert_awsm_job_openings', array( $this, 'sync_job_status_with_expiry' ), 10, 1 );
 		add_action( 'awsm_job_application_submitted', array( $this, 'plugin_rating_check' ) );
-		// Not gated behind is_admin(): applications are also deleted from WP-CLI,
-		// WP-Cron (wp_scheduled_delete empties the trash) and other plugins. If the
-		// resume is not deleted here, core reparents it to the published job, which
-		// makes it readable through the REST media endpoint.
+		
 		add_action( 'before_delete_post', array( $this, 'delete_attachment_post' ) );
 		add_action( 'wp_loaded', array( $this, 'register_scripts' ) );
 		add_action( 'wp_enqueue_scripts', array( $this, 'awsm_enqueue_scripts' ) );
