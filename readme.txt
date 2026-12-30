@@ -244,7 +244,7 @@ Yes. You can view, filter, and manage applications from your dashboard.
 
 == Changelog ==
 
-= V 4.3.4 – 2026-12-29 =
+= V 4.3.4 – 2026-12-30 =
 * Security: Application files (resumes) can no longer be read by visitors through the REST API media endpoint, including resumes left over from applications deleted before 4.2.2. Users who can manage applications still have access, and other media is unaffected.
 * Security: Private jobs no longer become publicly readable after their expiry date. The hourly expiry check now leaves private jobs private.
 * Security: Logged-in applicants can no longer edit or delete the files of their own applications.
