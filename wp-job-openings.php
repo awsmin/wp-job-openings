@@ -96,10 +96,10 @@ class AWSM_Job_Openings {
 		add_action( 'wp_head', array( $this, 'awsm_wp_head' ) );
 		add_action( 'awsm_check_for_expired_jobs', array( $this, 'check_date_and_change_status' ) );
 		add_action( 'awsm_jobs_email_digest', array( $this, 'send_email_digest' ) );
-		
+
 		add_action( 'rest_after_insert_awsm_job_openings', array( $this, 'sync_job_status_with_expiry' ), 10, 1 );
 		add_action( 'awsm_job_application_submitted', array( $this, 'plugin_rating_check' ) );
-		
+
 		add_action( 'before_delete_post', array( $this, 'delete_attachment_post' ) );
 		add_action( 'wp_loaded', array( $this, 'register_scripts' ) );
 		add_action( 'wp_enqueue_scripts', array( $this, 'awsm_enqueue_scripts' ) );

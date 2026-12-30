@@ -7,7 +7,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Language-Team: AWSM innovations <hello@awsm.in>\n"
-"POT-Creation-Date: 2026-12-30 05:02+0000\n"
+"POT-Creation-Date: 2026-12-30 05:41+0000\n"
 "X-Poedit-Basepath: ..\n"
 "X-Poedit-KeywordsList: __;_e;_ex:1,2c;_n:1,2;_n_noop:1,2;_nx:1,2,4c;_nx_noop:1,2,3c;_x:1,2c;esc_attr__;esc_attr_e;esc_attr_x:1,2c;esc_html__;esc_html_e;esc_html_x:1,2c\n"
 "X-Poedit-SearchPath-0: .\n"
@@ -15,343 +15,343 @@ msgstr ""
 "X-Poedit-SourceCharset: UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: wp-job-openings.php:174, admin/class-awsm-job-openings-info.php:380, admin/class-awsm-job-openings-settings.php:569, inc/class-awsm-job-openings-elementor.php:84, inc/class-awsm-job-openings-mail-customizer.php:74, inc/class-awsm-job-openings-mail-customizer.php:232
+#: wp-job-openings.php:166, admin/class-awsm-job-openings-info.php:380, admin/class-awsm-job-openings-settings.php:569, inc/class-awsm-job-openings-elementor.php:84, inc/class-awsm-job-openings-mail-customizer.php:74, inc/class-awsm-job-openings-mail-customizer.php:232
 msgid "HireZoot"
 msgstr ""
 
-#: wp-job-openings.php:175
+#: wp-job-openings.php:167
 msgid "Pro Pack"
 msgstr ""
 
 #. translators: %1$s: main plugin, %2$s: add-on plugin
-#: wp-job-openings.php:178
+#: wp-job-openings.php:170
 msgid "Update recommended: Update the %2$s Addon to the latest version to use all features with this version of %1$s, including advanced Job Schema management."
 msgstr ""
 
-#: wp-job-openings.php:238
+#: wp-job-openings.php:230
 msgid "Job Alerts Add-on for HireZoot"
 msgstr ""
 
 #. translators: %s: plugin name
-#: wp-job-openings.php:240
+#: wp-job-openings.php:232
 msgid "Please update the %s plugin to version 1.1.9 or higher to ensure full compatibility."
 msgstr ""
 
-#: wp-job-openings.php:245, wp-job-openings.php:3295
+#: wp-job-openings.php:237, wp-job-openings.php:3287
 msgid "Update Now"
 msgstr ""
 
-#: wp-job-openings.php:341
+#: wp-job-openings.php:333
 msgid "Warning:"
 msgstr ""
 
-#: wp-job-openings.php:342
+#: wp-job-openings.php:334
 msgid "You have activated an older version of HireZoot than previously installed. This may cause data conflicts or unexpected behaviour."
 msgstr ""
 
-#: wp-job-openings.php:606
+#: wp-job-openings.php:598
 msgid "Jobs"
 msgstr ""
 
-#: wp-job-openings.php:752, admin/class-awsm-job-openings-info.php:350, admin/class-awsm-job-openings-settings.php:50, admin/class-awsm-job-openings-settings.php:50, admin/templates/base.php:13
+#: wp-job-openings.php:744, admin/class-awsm-job-openings-info.php:350, admin/class-awsm-job-openings-settings.php:50, admin/class-awsm-job-openings-settings.php:50, admin/templates/base.php:13
 msgid "Settings"
 msgstr ""
 
-#: wp-job-openings.php:759
+#: wp-job-openings.php:751
 msgid "Job Title"
 msgstr ""
 
-#: wp-job-openings.php:760
+#: wp-job-openings.php:752
 msgid "Job ID"
 msgstr ""
 
-#: wp-job-openings.php:762, wp-job-openings.php:1886, wp-job-openings.php:2643, admin/class-awsm-job-openings-info.php:329, inc/class-awsm-job-openings-core.php:237, inc/class-awsm-job-openings-core.php:239, inc/class-awsm-job-openings-core.php:240, inc/class-awsm-job-openings-core.php:246, admin/templates/meta/job-status.php:131, admin/templates/overview/widgets/job-listings.php:27
+#: wp-job-openings.php:754, wp-job-openings.php:1878, wp-job-openings.php:2635, admin/class-awsm-job-openings-info.php:329, inc/class-awsm-job-openings-core.php:237, inc/class-awsm-job-openings-core.php:239, inc/class-awsm-job-openings-core.php:240, inc/class-awsm-job-openings-core.php:246, admin/templates/meta/job-status.php:131, admin/templates/overview/widgets/job-listings.php:27
 msgid "Applications"
 msgstr ""
 
-#: wp-job-openings.php:763
+#: wp-job-openings.php:755
 msgid "Expiry"
 msgstr ""
 
-#: wp-job-openings.php:764
+#: wp-job-openings.php:756
 msgid "Views"
 msgstr ""
 
-#: wp-job-openings.php:765
+#: wp-job-openings.php:757
 msgid "Conversion"
 msgstr ""
 
 #. translators: 1: Job expiry date, 2: Job expiry time.
-#: wp-job-openings.php:936
+#: wp-job-openings.php:928
 msgid "%1$s at %2$s"
 msgstr ""
 
-#: wp-job-openings.php:971, admin/templates/overview/widgets/recent-applications.php:24
+#: wp-job-openings.php:963, admin/templates/overview/widgets/recent-applications.php:24
 msgid "Applicant"
 msgstr ""
 
-#: wp-job-openings.php:972, admin/templates/overview/widgets/job-listings.php:23
+#: wp-job-openings.php:964, admin/templates/overview/widgets/job-listings.php:23
 msgid "ID"
 msgstr ""
 
-#: wp-job-openings.php:973, inc/class-awsm-job-openings-core.php:171, inc/templates/mail/email-digest.php:74
+#: wp-job-openings.php:965, inc/class-awsm-job-openings-core.php:171, inc/templates/mail/email-digest.php:74
 msgid "Job"
 msgstr ""
 
-#: wp-job-openings.php:974, inc/templates/mail/email-digest.php:75
+#: wp-job-openings.php:966, inc/templates/mail/email-digest.php:75
 msgid "Applied on"
 msgstr ""
 
-#: wp-job-openings.php:1002
+#: wp-job-openings.php:994
 msgid "View Job: "
 msgstr ""
 
-#: wp-job-openings.php:1010, admin/templates/meta/job-status.php:76, admin/templates/overview/main.php:256, admin/templates/overview/widgets/recent-applications.php:34
+#: wp-job-openings.php:1002, admin/templates/meta/job-status.php:76, admin/templates/overview/main.php:256, admin/templates/overview/widgets/recent-applications.php:34
 msgid "ago"
 msgstr ""
 
-#: wp-job-openings.php:1020, wp-job-openings.php:1040, wp-job-openings.php:1523, wp-job-openings.php:3280, admin/templates/meta/job-status.php:54
+#: wp-job-openings.php:1012, wp-job-openings.php:1032, wp-job-openings.php:1515, wp-job-openings.php:3272, admin/templates/meta/job-status.php:54
 msgid "Expired"
 msgstr ""
 
 #. translators: %s: posts count with expired status
-#: wp-job-openings.php:1027
+#: wp-job-openings.php:1019
 msgid "Expired <span class=\"count\">(%s)</span>"
 msgid_plural "Expired <span class=\"count\">(%s)</span>"
 msgstr[0] ""
 msgstr[1] ""
 
-#: wp-job-openings.php:1261, wp-job-openings.php:1918
+#: wp-job-openings.php:1253, wp-job-openings.php:1910
 msgid "Please enter a valid expiry date and time."
 msgstr ""
 
-#: wp-job-openings.php:1259, wp-job-openings.php:1916
+#: wp-job-openings.php:1251, wp-job-openings.php:1908
 msgid "Please enter the expiry date and time."
 msgstr ""
 
-#: wp-job-openings.php:1347
+#: wp-job-openings.php:1339
 msgid "Email Digest - HireZoot"
 msgstr ""
 
-#: wp-job-openings.php:1520
+#: wp-job-openings.php:1512
 msgid "Published"
 msgstr ""
 
-#: wp-job-openings.php:1520
+#: wp-job-openings.php:1512
 msgid "Current Openings"
 msgstr ""
 
-#: wp-job-openings.php:1523
+#: wp-job-openings.php:1515
 msgid "Inactive"
 msgstr ""
 
-#: wp-job-openings.php:1547, inc/class-awsm-job-openings-elementor-widget.php:383
+#: wp-job-openings.php:1539, inc/class-awsm-job-openings-elementor-widget.php:383
 msgid "All Jobs"
 msgstr ""
 
-#: wp-job-openings.php:1559
+#: wp-job-openings.php:1551
 msgid "Date From"
 msgstr ""
 
-#: wp-job-openings.php:1560
+#: wp-job-openings.php:1552
 msgid "Date To"
 msgstr ""
 
-#: wp-job-openings.php:1566
+#: wp-job-openings.php:1558
 msgid "Clear Filter"
 msgstr ""
 
-#: wp-job-openings.php:1652
+#: wp-job-openings.php:1644
 msgid "JavaScript is required! Please enable it in your browser."
 msgstr ""
 
 #. translators: %1$s: opening html tag, %2$s: closing html tag, %3$s: Jobs count, %4$s: Plugin rating site
-#: wp-job-openings.php:1675
+#: wp-job-openings.php:1667
 msgid "That's awesome! You have just published %3$sth job posting on your website using %1$sHireZoot%2$s. Could you please do us a BIG favor and give it a %1$s5-star%2$s rating on %4$s? Just to help us spread the word and boost our motivation."
 msgstr ""
 
 #. translators: %1$s: opening html tag, %2$s: closing html tag, %3$s: Applications count, %4$s: Plugin rating site
-#: wp-job-openings.php:1678
+#: wp-job-openings.php:1670
 msgid "You have received over %1$s%3$s%2$s job applications through %1$sHireZoot%2$s. That's awesome! May we ask you to give it a %1$s5-Star%2$s rating on %4$s. It will help us spread the word and boost our motivation."
 msgstr ""
 
-#: wp-job-openings.php:1684
+#: wp-job-openings.php:1676
 msgid "Ok, you deserve it"
 msgstr ""
 
-#: wp-job-openings.php:1685
+#: wp-job-openings.php:1677
 msgid "I already did"
 msgstr ""
 
-#: wp-job-openings.php:1686
+#: wp-job-openings.php:1678
 msgid "Maybe later"
 msgstr ""
 
-#: wp-job-openings.php:1755
+#: wp-job-openings.php:1747
 msgid "Invalid request!"
 msgstr ""
 
-#: wp-job-openings.php:1761
+#: wp-job-openings.php:1753
 msgid "Invalid context!"
 msgstr ""
 
-#: wp-job-openings.php:1816
+#: wp-job-openings.php:1808
 msgid "Loading..."
 msgstr ""
 
-#: wp-job-openings.php:1818
+#: wp-job-openings.php:1810
 msgid "Error in submitting your application. Please try again later!"
 msgstr ""
 
-#: wp-job-openings.php:1819
+#: wp-job-openings.php:1811
 msgid "The file you have selected is too large."
 msgstr ""
 
-#: wp-job-openings.php:1905, admin/templates/general.php:20
+#: wp-job-openings.php:1897, admin/templates/general.php:20
 msgid "Select a page"
 msgstr ""
 
-#: wp-job-openings.php:1907, admin/class-awsm-job-openings-settings.php:1382
+#: wp-job-openings.php:1899, admin/class-awsm-job-openings-settings.php:1382
 msgid "Select Image"
 msgstr ""
 
-#: wp-job-openings.php:1908, admin/class-awsm-job-openings-settings.php:1385
+#: wp-job-openings.php:1900, admin/class-awsm-job-openings-settings.php:1385
 msgid "Change Image"
 msgstr ""
 
-#: wp-job-openings.php:1909, admin/class-awsm-job-openings-settings.php:1381
+#: wp-job-openings.php:1901, admin/class-awsm-job-openings-settings.php:1381
 msgid "No Image selected"
 msgstr ""
 
-#: wp-job-openings.php:1910
+#: wp-job-openings.php:1902
 msgid "Select or Upload an Image"
 msgstr ""
 
-#: wp-job-openings.php:1911
+#: wp-job-openings.php:1903
 msgid "Choose"
 msgstr ""
 
-#: wp-job-openings.php:1913
+#: wp-job-openings.php:1905
 msgid "Edit Job Specifications"
 msgstr ""
 
-#: wp-job-openings.php:1915
+#: wp-job-openings.php:1907
 msgid "Please enter the expiry date."
 msgstr ""
 
-#: wp-job-openings.php:1917
+#: wp-job-openings.php:1909
 msgid "Please enter the expiry time."
 msgstr ""
 
-#: wp-job-openings.php:1919
+#: wp-job-openings.php:1911
 msgid "The expiry date and time must be in the future."
 msgstr ""
 
-#: wp-job-openings.php:1922, inc/class-awsm-job-openings-mail-customizer.php:144
+#: wp-job-openings.php:1914, inc/class-awsm-job-openings-mail-customizer.php:144
 msgid "Please enter an email address."
 msgstr ""
 
-#: wp-job-openings.php:1923, inc/class-awsm-job-openings-form.php:88, inc/class-awsm-job-openings-mail-customizer.php:138, inc/class-awsm-job-openings-mail-customizer.php:150
+#: wp-job-openings.php:1915, inc/class-awsm-job-openings-form.php:88, inc/class-awsm-job-openings-mail-customizer.php:138, inc/class-awsm-job-openings-mail-customizer.php:150
 msgid "Please enter a valid email address."
 msgstr ""
 
-#: wp-job-openings.php:1924
+#: wp-job-openings.php:1916
 msgid "Sending..."
 msgstr ""
 
-#: wp-job-openings.php:1925
+#: wp-job-openings.php:1917
 msgid "The test email could not be sent. Please try again."
 msgstr ""
 
-#: wp-job-openings.php:2000
+#: wp-job-openings.php:1992
 msgid "Tag Input"
 msgstr ""
 
-#: wp-job-openings.php:2001
+#: wp-job-openings.php:1993
 msgid "Single Select"
 msgstr ""
 
-#: wp-job-openings.php:2002
+#: wp-job-openings.php:1994
 msgid "Multi Select"
 msgstr ""
 
 #. translators: %1$s: application id, %2$s: job title
-#: wp-job-openings.php:2190
+#: wp-job-openings.php:2182
 msgid "Application #%1$s for %2$s"
 msgstr ""
 
 #. translators: %s: application submission time
-#: wp-job-openings.php:2199
+#: wp-job-openings.php:2191
 msgid "Submitted on %s"
 msgstr ""
 
-#: wp-job-openings.php:2203
+#: wp-job-openings.php:2195
 msgid "from IP "
 msgstr ""
 
-#: wp-job-openings.php:2851
+#: wp-job-openings.php:2843
 msgid "Closing on"
 msgstr ""
 
-#: wp-job-openings.php:2854
+#: wp-job-openings.php:2846
 msgid "Expired on"
 msgstr ""
 
-#: wp-job-openings.php:2859
+#: wp-job-openings.php:2851
 msgid "M j, Y"
 msgstr ""
 
-#: wp-job-openings.php:3002
+#: wp-job-openings.php:2994
 msgid "Full Time"
 msgstr ""
 
-#: wp-job-openings.php:3003
+#: wp-job-openings.php:2995
 msgid "Part Time"
 msgstr ""
 
-#: wp-job-openings.php:3004
+#: wp-job-openings.php:2996
 msgid "Freelance"
 msgstr ""
 
-#: wp-job-openings.php:3005
+#: wp-job-openings.php:2997
 msgid "Temporary"
 msgstr ""
 
-#: wp-job-openings.php:3006
+#: wp-job-openings.php:2998
 msgid "Intern"
 msgstr ""
 
-#: wp-job-openings.php:3007
+#: wp-job-openings.php:2999
 msgid "Volunteer"
 msgstr ""
 
-#: wp-job-openings.php:3008
+#: wp-job-openings.php:3000
 msgid "Per Diem"
 msgstr ""
 
-#: wp-job-openings.php:3009
+#: wp-job-openings.php:3001
 msgid "Other"
 msgstr ""
 
-#: wp-job-openings.php:3300
+#: wp-job-openings.php:3292
 msgid "HireZoot Pro - Update Required"
 msgstr ""
 
-#: wp-job-openings.php:3301
+#: wp-job-openings.php:3293
 msgid "Please update HireZoot Pro Pack to the latest versions to get new features and improvements."
 msgstr ""
 
-#: wp-job-openings.php:3346
+#: wp-job-openings.php:3338
 msgid "\"Docs Viewer Add-On for HireZoot\" is no longer required. Resume preview is now built into HireZoot. You can safely delete this add-on."
 msgstr ""
 
 #. translators: %s: add-on plugin name
-#: wp-job-openings.php:3371
+#: wp-job-openings.php:3363
 msgid "\"%s\" has been automatically deactivated. Its functionality is now built into HireZoot. You can safely delete it."
 msgstr ""
 
 #. translators: %s: add-on plugin name
-#: wp-job-openings.php:3393
+#: wp-job-openings.php:3385
 msgid "You can delete \"%s\" — its functionality is now included in HireZoot."
 msgstr ""
 
