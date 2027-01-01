@@ -328,6 +328,9 @@ class AWSM_Job_Openings_Form {
 	}
 
 	public function application_form() {
+		if ( post_password_required( get_the_ID() ) ) {
+			return;
+		}
 		$form_attrs = array(
 			'single_form' => true,
 			'job_id'      => get_the_ID(),
@@ -492,6 +495,8 @@ class AWSM_Job_Openings_Form {
 			}
 			if ( $job_status !== 'publish' ) {
 				$awsm_response['error'][] = esc_html__( 'Private job submission is not allowed.', 'wp-job-openings' );
+			} elseif ( post_password_required( $job_id ) ) {
+				$awsm_response['error'][] = esc_html__( 'Please enter the job password before applying.', 'wp-job-openings' );
 			}
 
 			/**
