@@ -7,14 +7,24 @@ if ( ! defined( 'ABSPATH' ) ) {
 class AWSM_Job_Openings_Core {
 	private static $instance = null;
 
+	/**
+	 * Bump to grant capabilities added to get_caps() or add_custom_role() to existing installs.
+	 */
+	const ROLES_VERSION = 1;
+
+	const ROLES_VERSION_OPTION = 'awsm_jobs_roles_version';
+
 	public function __construct() {
 		add_action( 'init', array( $this, 'register_post_types' ), 5 );
 
-		// hide uploaded files.
-		if ( get_option( 'awsm_hide_uploaded_files' ) === 'hide_files' ) {
-			add_action( 'pre_get_posts', array( $this, 'list_attachments' ), 100 );
-			add_filter( 'ajax_query_attachments_args', array( $this, 'grid_attachments' ), 100 );
-		}
+		// Hide application files (resumes) from the media library. See hide_application_attachments().
+		add_action( 'pre_get_posts', array( $this, 'list_attachments' ), 100 );
+		add_filter( 'ajax_query_attachments_args', array( $this, 'grid_attachments' ), 100 );
+		add_filter( 'posts_where', array( $this, 'application_attachments_where' ), 10, 2 );
+
+		// Hide application files from the REST media endpoint, including resumes orphaned by older versions.
+		add_filter( 'rest_attachment_query', array( $this, 'rest_attachments_query' ), 100 );
+		add_filter( 'rest_request_before_callbacks', array( $this, 'rest_application_attachment_access' ), 10, 3 );
 
 		// Application ownership follows the job's author, not the applicant. Priority 5 so the
 		// restrictions below and in add-ons (priority 10) still apply on top of it.
@@ -23,8 +33,6 @@ class AWSM_Job_Openings_Core {
 		// Restrict read access to application attachments (resumes).
 		add_filter( 'map_meta_cap', array( $this, 'application_attachment_meta_cap' ), 10, 4 );
 		add_filter( 'oembed_response_data', array( $this, 'application_attachment_oembed_data' ), 10, 2 );
-		add_filter( 'rest_attachment_query', array( $this, 'application_attachment_rest_query' ) );
-		add_filter( 'rest_request_before_callbacks', array( $this, 'application_attachment_rest_request' ), 10, 3 );
 
 		add_filter( 'post_updated_messages', array( $this, 'job_updated_messages' ) );
 		add_filter( 'bulk_post_updated_messages', array( $this, 'jobs_bulk_updated_messages' ), 10, 2 );
@@ -38,6 +46,7 @@ class AWSM_Job_Openings_Core {
 
 		// Hiring Panelist - view-only access to applications.
 		add_filter( 'map_meta_cap', array( $this, 'restrict_hiring_panelist_application_caps' ), 10, 4 );
+		add_filter( 'user_has_cap', array( $this, 'revoke_inactive_hiring_panelist_caps' ), 10, 4 );
 
 		// Users who can't manage others' applications see only those to their own jobs in the
 		// admin Applications list and its status counts.
@@ -146,18 +155,113 @@ class AWSM_Job_Openings_Core {
 		return array( 'do_not_allow' );
 	}
 
+	/**
+	 * The 'hiring_panelist' role belongs to the Interviews add-on, which scopes a panelist to the
+	 * applications they are assigned to. Without that add-on the scoping is gone, so any
+	 * capabilities still stored on the role (older add-on versions stored application caps on it
+	 * and left them there on deactivation) would give every panelist access to every application,
+	 * resume and export. Unless the add-on reports itself as active through the
+	 * 'awsm_jobs_hiring_panelist_enabled' filter, this drops every capability that comes only from
+	 * the role, keeping 'read'. Capabilities from the user's other roles, or granted to the user
+	 * directly, are kept.
+	 *
+	 * @param bool[]   $allcaps All capabilities of the user.
+	 * @param string[] $caps    Primitive capabilities being checked.
+	 * @param array    $args    Requested capability and its arguments.
+	 * @param WP_User  $user    The user.
+	 * @return bool[]
+	 */
+	public function revoke_inactive_hiring_panelist_caps( $allcaps, $caps, $args, $user ) {
+		if ( ! $user instanceof WP_User || ! in_array( 'hiring_panelist', (array) $user->roles, true ) ) {
+			return $allcaps;
+		}
+
+		/**
+		 * Whether the add-on that manages the 'hiring_panelist' role is active.
+		 *
+		 * @since 4.3.4
+		 *
+		 * @param bool $enabled Default false.
+		 */
+		if ( apply_filters( 'awsm_jobs_hiring_panelist_enabled', false ) ) {
+			return $allcaps;
+		}
+
+		$panelist_role = get_role( 'hiring_panelist' );
+		if ( ! $panelist_role ) {
+			return $allcaps;
+		}
+
+		$kept_caps = array();
+		foreach ( (array) $user->roles as $role_name ) {
+			if ( 'hiring_panelist' === $role_name ) {
+				continue;
+			}
+			$role = get_role( $role_name );
+			if ( $role ) {
+				$kept_caps = array_merge( $kept_caps, array_filter( $role->capabilities ) );
+			}
+		}
+		foreach ( (array) $user->caps as $cap => $grant ) {
+			if ( ! wp_roles()->is_role( $cap ) ) {
+				$kept_caps[ $cap ] = $grant;
+			}
+		}
+
+		foreach ( array_keys( $panelist_role->capabilities ) as $cap ) {
+			if ( 'read' !== $cap && ! isset( $kept_caps[ $cap ] ) ) {
+				unset( $allcaps[ $cap ] );
+			}
+		}
+
+		return $allcaps;
+	}
+
 	public function register() {
 		$this->unregister_awsm_job_openings_post_type();
 		$this->register_post_types();
-		$this->manage_default_roles_caps();
-		$this->add_custom_role();
+		$this->maybe_setup_roles();
 		$this->create_upload_directory();
 	}
 
+	/**
+	 * Roles and capabilities are left untouched on deactivation: removing them here and granting the
+	 * defaults again on activation reset every change a site owner (or an add-on) made to the roles.
+	 * The opt-in uninstall removes them.
+	 */
 	public function unregister() {
 		$this->unregister_awsm_job_openings_post_type();
-		$this->manage_default_roles_caps( 'remove' );
-		$this->remove_custom_role();
+	}
+
+	/**
+	 * Grant the default capabilities and create the 'hr' role once per roles version, so that
+	 * reactivating the plugin does not undo capabilities a site owner removed.
+	 */
+	public function maybe_setup_roles() {
+		if ( intval( get_option( self::ROLES_VERSION_OPTION ) ) >= self::ROLES_VERSION ) {
+			return;
+		}
+		$this->manage_default_roles_caps();
+		$this->add_custom_role();
+		update_option( self::ROLES_VERSION_OPTION, self::ROLES_VERSION );
+	}
+
+	/**
+	 * Installs set up before the roles version existed already had their roles configured on an
+	 * earlier activation: record the version without granting the defaults again. If the plugin's
+	 * capabilities are missing (it was never activated, or an older version's deactivation removed
+	 * them), set the roles up instead.
+	 */
+	public function maybe_migrate_roles_version() {
+		if ( get_option( self::ROLES_VERSION_OPTION ) !== false ) {
+			return;
+		}
+		$administrator = get_role( 'administrator' );
+		if ( $administrator && $administrator->has_cap( 'manage_awsm_jobs' ) ) {
+			update_option( self::ROLES_VERSION_OPTION, self::ROLES_VERSION );
+			return;
+		}
+		$this->maybe_setup_roles();
 	}
 
 	public function register_post_types() {
@@ -438,7 +542,7 @@ class AWSM_Job_Openings_Core {
 		return $caps;
 	}
 
-	private function manage_default_roles_caps( $action = 'add' ) {
+	private function manage_default_roles_caps() {
 		$caps      = $this->get_caps();
 		$role_caps = array(
 			'administrator' => array_merge( $caps['level_1'], $caps['level_2'], $caps['level_3'], $caps['level_4'] ),
@@ -450,11 +554,7 @@ class AWSM_Job_Openings_Core {
 			$role = get_role( $slug );
 			if ( $role ) {
 				foreach ( $current_caps as $current_cap => $value ) {
-					if ( $action === 'remove' ) {
-						$role->remove_cap( $current_cap );
-					} else {
-						$role->add_cap( $current_cap );
-					}
+					$role->add_cap( $current_cap );
 				}
 			}
 		}
@@ -466,12 +566,6 @@ class AWSM_Job_Openings_Core {
 		$hr_caps['read']         = true;
 		$hr_caps['upload_files'] = true;
 		add_role( 'hr', __( 'HR', 'wp-job-openings' ), $hr_caps );
-	}
-
-	private function remove_custom_role() {
-		if ( get_role( 'hr' ) ) {
-			remove_role( 'hr' );
-		}
 	}
 
 	public function unregister_awsm_job_openings_post_type() {
@@ -533,22 +627,93 @@ class AWSM_Job_Openings_Core {
 		return $meta_query;
 	}
 
+	/**
+	 * Whether application files should be left out of the current user's media library.
+	 *
+	 * With secure uploads on they are hidden from everyone. Otherwise they are hidden from every user who
+	 * cannot manage other users' applications: the media library lists every attachment to anyone with
+	 * 'upload_files' (Author and above) and never checks 'read_post', so without this an Author could list
+	 * every resume with the applicant's name and file URL.
+	 *
+	 * @return bool
+	 */
+	public static function hide_application_attachments() {
+		if ( get_option( 'awsm_hide_uploaded_files' ) === 'hide_files' ) {
+			return true;
+		}
+		return ! current_user_can( 'edit_others_applications' );
+	}
+
 	public function list_attachments( $query ) {
 		if ( is_admin() && $query->is_main_query() ) {
 			$screen = get_current_screen();
-			if ( ! empty( $screen ) && $screen->id === 'upload' && $screen->post_type === 'attachment' ) {
+			if ( ! empty( $screen ) && $screen->id === 'upload' && $screen->post_type === 'attachment' && self::hide_application_attachments() ) {
 				$meta_query = $query->get( 'meta_query' );
 				$query->set( 'meta_query', self::get_attachments_meta_query( $meta_query ) );
+				$query->set( 'awsm_exclude_applications', true );
 			}
 		}
 	}
 
 	public function grid_attachments( $query ) {
-		if ( is_admin() ) {
-			$meta_query          = isset( $query['meta_query'] ) ? $query['meta_query'] : array();
-			$query['meta_query'] = self::get_attachments_meta_query( $meta_query );
+		if ( is_admin() && self::hide_application_attachments() ) {
+			$meta_query                         = isset( $query['meta_query'] ) ? $query['meta_query'] : array();
+			$query['meta_query']                = self::get_attachments_meta_query( $meta_query );
+			$query['awsm_exclude_applications'] = true;
 		}
 		return $query;
+	}
+
+	/**
+	 * Leave application files out of the REST media collection (/wp/v2/media).
+	 *
+	 * The REST controller lets anyone read an 'inherit' attachment whose parent is readable. When an
+	 * application is deleted, core moves its remaining attachments to the job, so a resume orphaned by
+	 * an older version is listed publicly with the applicant's name and file URL. Such files still sit
+	 * in the plugin's upload directory, which the meta query matches.
+	 *
+	 * @param array $args WP_Query arguments.
+	 * @return array
+	 */
+	public function rest_attachments_query( $args ) {
+		if ( self::hide_application_attachments() ) {
+			$meta_query                        = isset( $args['meta_query'] ) ? $args['meta_query'] : array();
+			$args['meta_query']                = self::get_attachments_meta_query( $meta_query );
+			$args['awsm_exclude_applications'] = true;
+		}
+		return $args;
+	}
+
+	/**
+	 * Deny single-item REST requests (/wp/v2/media/<id> and its sub-routes) for an application file the
+	 * current user cannot read, with the same 404 core returns for a missing item.
+	 *
+	 * @param WP_REST_Response|WP_HTTP_Response|WP_Error|mixed $response Result to send, if any.
+	 * @param array                                            $handler  Route handler.
+	 * @param WP_REST_Request                                  $request  Request.
+	 * @return WP_REST_Response|WP_HTTP_Response|WP_Error|mixed
+	 */
+	public function rest_application_attachment_access( $response, $handler, $request ) {
+		if ( is_wp_error( $response ) || ! preg_match( '#^/wp/v2/media/(\d+)(?:/|$)#', $request->get_route(), $matches ) ) {
+			return $response;
+		}
+		$attachment_id = absint( $matches[1] );
+		if ( self::is_application_attachment( $attachment_id ) && ! current_user_can( 'read_post', $attachment_id ) ) {
+			return new WP_Error( 'rest_post_invalid_id', __( 'Invalid post ID.', 'default' ), array( 'status' => 404 ) );
+		}
+		return $response;
+	}
+
+	/**
+	 * Exclude attachments whose parent is an application, wherever the file is stored. The meta query
+	 * above only matches files in the plugin's upload directory.
+	 */
+	public function application_attachments_where( $where, $query ) {
+		if ( $query->get( 'awsm_exclude_applications' ) ) {
+			global $wpdb;
+			$where .= $wpdb->prepare( " AND {$wpdb->posts}.post_parent NOT IN ( SELECT awsm_app.ID FROM {$wpdb->posts} AS awsm_app WHERE awsm_app.post_type = %s )", 'awsm_job_application' );
+		}
+		return $where;
 	}
 
 	public static function is_application_attachment( $attachment_id ) {
@@ -561,6 +726,41 @@ class AWSM_Job_Openings_Core {
 		// Orphaned resume files are still identified by the upload directory.
 		$file = get_post_meta( $attachment_id, '_wp_attached_file', true );
 		return is_string( $file ) && strpos( $file, AWSM_JOBS_UPLOAD_DIR_NAME . '/' ) === 0;
+	}
+
+	/**
+	 * Whether an attachment's file is physically stored inside the plugin's own upload
+	 * directory (uploads/awsm-job-openings/).
+	 *
+	 * Unlike is_application_attachment(), this does not trust the attachment's parent post,
+	 * which any user able to edit the media item can change via the REST API. The file's
+	 * location on disk cannot be changed by reparenting, so this is safe to gate a download on.
+	 *
+	 * @param int $attachment_id Attachment ID.
+	 * @return bool
+	 */
+	public static function is_stored_in_application_upload_dir( $attachment_id ) {
+		if ( get_post_type( $attachment_id ) !== 'attachment' ) {
+			return false;
+		}
+		$file = get_attached_file( $attachment_id );
+		if ( ! is_string( $file ) || $file === '' ) {
+			return false;
+		}
+		$real_file = realpath( $file );
+		if ( $real_file === false ) {
+			return false;
+		}
+		$upload_dir = wp_get_upload_dir();
+		if ( empty( $upload_dir['basedir'] ) ) {
+			return false;
+		}
+		$base_dir = realpath( $upload_dir['basedir'] );
+		if ( $base_dir === false ) {
+			return false;
+		}
+		$app_dir = $base_dir . DIRECTORY_SEPARATOR . AWSM_JOBS_UPLOAD_DIR_NAME . DIRECTORY_SEPARATOR;
+		return strpos( $real_file, $app_dir ) === 0;
 	}
 
 	/**
@@ -599,47 +799,6 @@ class AWSM_Job_Openings_Core {
 			return false;
 		}
 		return $data;
-	}
-
-	/**
-	 * Keep application files out of the REST media list (/wp/v2/media) for users who cannot manage
-	 * applications.
-	 *
-	 * A resume left behind when its application was deleted is re-attached by WordPress to the job,
-	 * which is public, and the REST API lets anyone read an attachment whose parent they can read.
-	 * The read_post check above does not stop that path, so these files are filtered out by their
-	 * upload directory instead.
-	 *
-	 * @param array $args WP_Query arguments for the media request.
-	 * @return array
-	 */
-	public function application_attachment_rest_query( $args ) {
-		if ( ! current_user_can( 'edit_others_applications' ) ) {
-			$meta_query         = isset( $args['meta_query'] ) ? $args['meta_query'] : array();
-			$args['meta_query'] = self::get_attachments_meta_query( $meta_query ); // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
-		}
-		return $args;
-	}
-
-	/**
-	 * Refuse a single application file (/wp/v2/media/<id>) to users who cannot read it, with the same
-	 * error WordPress gives for a missing attachment. Checked before the endpoint runs: its own read
-	 * check lets anyone read an attachment whose parent (the job) is public.
-	 *
-	 * @param WP_REST_Response|WP_HTTP_Response|WP_Error|mixed $response Result to send, or an earlier error.
-	 * @param array                                            $handler  Route handler.
-	 * @param WP_REST_Request                                  $request  The request.
-	 * @return WP_REST_Response|WP_HTTP_Response|WP_Error|mixed
-	 */
-	public function application_attachment_rest_request( $response, $handler, $request ) {
-		if ( is_wp_error( $response ) || ! preg_match( '#^/wp/v2/media/(\d+)$#', $request->get_route(), $matches ) ) {
-			return $response;
-		}
-		$attachment_id = (int) $matches[1];
-		if ( self::is_application_attachment( $attachment_id ) && ! current_user_can( 'read_post', $attachment_id ) ) {
-			return new WP_Error( 'rest_post_invalid_id', __( 'Invalid post ID.', 'wp-job-openings' ), array( 'status' => 404 ) );
-		}
-		return $response;
 	}
 
 	public function job_updated_messages( $messages ) {

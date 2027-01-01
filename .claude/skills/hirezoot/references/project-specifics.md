@@ -28,11 +28,16 @@ specific shape this repo actually uses.
 `manage_awsm_jobs` (level 4, admin-only), plus `edit_jobs`/`edit_applications`/
 `edit_others_applications`/`hiring_panelist` at other levels, granted to different combinations of
 `administrator`/`editor`/`author` via `manage_default_roles_caps()`. A dedicated `hr` role is also
-created (`add_custom_role()`, run on plugin activation) with all these caps plus `read`/
-`upload_files` — for a site owner who wants an HR-focused role without full `editor`/`administrator`
-access. `remove_custom_role()`/`remove_role_caps()` mirror this on deactivation/uninstall
-respectively — **deactivation removes the role's caps grant, but only uninstall actually deletes the
-`hr` role itself** (matches "deactivation is reversible, uninstall is destructive," see below). If
+created (`add_custom_role()`) with all these caps plus `read`/`upload_files` — for a site owner who
+wants an HR-focused role without full `editor`/`administrator` access. Both run from
+`maybe_setup_roles()`, **once per `ROLES_VERSION`** (stored in the `awsm_jobs_roles_version` option),
+not on every activation: reactivating must not restore caps a site owner removed. **Deactivation does
+not touch roles or caps at all** — an earlier version stripped the caps and deleted the `hr` role on
+deactivation, which also wiped caps other plugins (e.g. Interviews) had added to `hr`. Only the
+opt-in uninstall (`remove_role_caps()`) removes the caps and the `hr` role, and it deletes the
+version option so a reinstall sets the roles up again. To give existing installs a capability you add
+to `get_caps()`/`add_custom_role()`, bump `ROLES_VERSION` (note that `maybe_setup_roles()` then
+re-grants *all* defaults, so prefer granting only the new cap in that upgrade). If
 you add a new capability-gated feature, decide deliberately which of the existing levels it belongs
 to rather than inventing a new capability name for something an existing one already covers.
 
@@ -74,12 +79,15 @@ capability, so gating stays centrally consistent. See `security.md`.
 - Both hooks are registered once, at the very bottom of `wp-job-openings.php`, against the single
   plugin instance — see `wp-best-practices.md`.
 - `activate()` runs, in order: seed default settings (once, gated by `awsm_register_default_settings`),
-  `AWSM_Job_Openings_Core::register()` (registers post types + grants capabilities/role),
+  `AWSM_Job_Openings_Core::register()` (registers post types + `maybe_setup_roles()`, which grants
+  capabilities/role only if the roles version isn't recorded yet; `upgrade()` records it for installs
+  that predate it, via `maybe_migrate_roles_version()`),
   seed default specification taxonomy terms, create the default "Jobs" page (content depends on
   `get_active_page_builder()` — see `frontend-rendering.md`), `flush_rewrite_rules()`, and set up a
   fresh-install redirect transient.
-- `deactivate()` clears transients and cron jobs, unregisters post types/capabilities via
-  `AWSM_Job_Openings_Core::unregister()`, and flushes rewrite rules — **it does not delete any
+- `deactivate()` clears transients and cron jobs, unregisters the post type via
+  `AWSM_Job_Openings_Core::unregister()` (roles and capabilities are left as they are), and flushes
+  rewrite rules — **it does not delete any
   data**, matching the "deactivation is reversible" principle above. Only the opt-in uninstall flow
   actually deletes data.
 
@@ -87,7 +95,8 @@ capability, so gating stays centrally consistent. See `security.md`.
 
 - After touching CPT/capability registration, confirm both activation (fresh install) and
   deactivation/reactivation (existing install) still leave the `hr` role and custom capabilities in
-  the expected state — these are easy to get half-right in one direction only.
+  the expected state — these are easy to get half-right in one direction only. In particular, a cap
+  removed from a role must stay removed after deactivate + reactivate.
 - After touching the uninstall class, test with `awsm_delete_data_on_uninstall` **unset** (default —
   confirm nothing is deleted) and explicitly set to `'delete_data'` (confirm the full cleanup runs) —
   don't only test the destructive path.
